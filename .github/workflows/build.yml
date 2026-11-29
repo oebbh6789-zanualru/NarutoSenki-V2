@@ -2,6 +2,11 @@ name: Build Naruto Senki APK
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag versi rilis (contoh: v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -31,3 +36,45 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/21.4.7075529" >> $GITHUB_ENV
           echo "NDK_ROOT=$ANDROID_HOME/ndk/21.4.7075529" >> $GITHUB_ENV
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Native & APK
+        run: |
+          # Jika ada folder jni dengan Android.mk / Application.mk, kompilasi native library dulu
+          if [ -f "jni/Android.mk" ]; then
+            $ANDROID_NDK_HOME/ndk-build -C jni -j$(nproc)
+          elif [ -f "app/src/main/jni/Android.mk" ]; then
+            $ANDROID_NDK_HOME/ndk-build -C app/src/main/jni -j$(nproc)
+          fi
+
+          # Jalankan Gradle build jika file gradlew tersedia
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          fi
+
+          echo "=== Mencari file APK hasil build ==="
+          find . -name "*.apk" -type f
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naruto-Senki-APK
+          path: "**/*.apk"
+          if-no-files-found: warn
+
+      - name: Publish APK ke GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: Naruto Senki ${{ inputs.release_tag }}
+          files: "**/*.apk"
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
