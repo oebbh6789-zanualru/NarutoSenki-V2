@@ -404,7 +404,8 @@ CCTexture2D * CCTextureCache::addImage(const char * path)
         // all images are handled by UIImage except PVR extension that is handled by our own handler
         do 
         {
-            if (std::string::npos != lowerCase.find(".pvr"))
+            if (std::string::npos != lowerCase.find(".pvr") ||
+    std::string::npos != lowerCase.find(".astc"))
             {
                 texture = this->addPVRImage(fullpath.c_str());
             }
@@ -876,7 +877,8 @@ void VolatileTexture::reloadAllTextures()
                     lowerCase[i] = tolower(lowerCase[i]);
                 }
 
-                if (std::string::npos != lowerCase.find(".pvr")) 
+              if (std::string::npos != lowerCase.find(".pvr") ||
+             std::string::npos != lowerCase.find(".astc"))
                 {
                     CCTexture2DPixelFormat oldPixelFormat = CCTexture2D::defaultAlphaPixelFormat();
                     CCTexture2D::setDefaultAlphaPixelFormat(vt->m_PixelFormat);

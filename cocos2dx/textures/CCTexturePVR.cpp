@@ -574,7 +574,7 @@ bool CCTexturePVR::createGLTexture()
     for (unsigned int i = 0; i < m_uNumberOfMipmaps; ++i)
     {
         bool isASTC = (internalFormat >= 0x93B0 && internalFormat <= 0x93BD);
-if (compressed && !isASTC && ! CCConfiguration::sharedConfiguration()->supportsPVRTC()) 
+        if (compressed && !isASTC && ! CCConfiguration::sharedConfiguration()->supportsPVRTC()) 
         {
 			CCLOG("cocos2d: WARNING: PVRTC images are not supported");
 			return false;
@@ -652,8 +652,37 @@ bool CCTexturePVR::initWithContentsOfFile(const char* path)
     m_bHasPremultipliedAlpha = false;
 
     m_bRetainName = false; // cocos2d integration
+    
+    // ASTC: file .astc (magic 13 AB A1 5C)
+    bool isASTC = false;
+    static ccPVRTexturePixelFormatInfo astcInfo =
+        {0, 0, 0, 8, true, true, kCCTexture2DPixelFormat_RGBA8888};
+    if (pvrlen > 16 && pvrdata[0] == 0x13 && pvrdata[1] == 0xAB &&
+        pvrdata[2] == 0xA1 && pvrdata[3] == 0x5C)
+    {
+        static const unsigned char dims[14][2] = {
+            {4,4},{5,4},{5,5},{6,5},{6,6},{8,5},{8,6},
+            {8,8},{10,5},{10,6},{10,8},{10,10},{12,10},{12,12}};
+        int idx = -1;
+        for (int i = 0; i < 14; ++i)
+            if (dims[i][0] == pvrdata[4] && dims[i][1] == pvrdata[5]) idx = i;
 
-    if (! ((unpackPVRv2Data(pvrdata, pvrlen)  || unpackPVRv3Data(pvrdata, pvrlen)) && createGLTexture()) )
+        if (idx >= 0)
+        {
+            m_uWidth  = pvrdata[7]  | (pvrdata[8]  << 8) | (pvrdata[9]  << 16);
+            m_uHeight = pvrdata[10] | (pvrdata[11] << 8) | (pvrdata[12] << 16);
+            astcInfo.internalFormat = 0x93B0 + idx;
+            m_pPixelFormatInfo = &astcInfo;
+            m_eFormat = kCCTexture2DPixelFormat_RGBA8888;
+            m_bHasAlpha = true;
+            m_uNumberOfMipmaps = 1;
+            m_asMipmaps[0].address = pvrdata + 16;
+            m_asMipmaps[0].len = pvrlen - 16;
+            isASTC = true;
+        }
+    }
+
+    if (! ((isASTC || unpackPVRv2Data(pvrdata, pvrlen) || unpackPVRv3Data(pvrdata, pvrlen)) && createGLTexture()) )
     {
         CC_SAFE_DELETE_ARRAY(pvrdata);
         this->release();
