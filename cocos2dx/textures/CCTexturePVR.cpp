@@ -573,7 +573,8 @@ bool CCTexturePVR::createGLTexture()
     // Generate textures with mipmaps
     for (unsigned int i = 0; i < m_uNumberOfMipmaps; ++i)
     {
-        if (compressed && ! CCConfiguration::sharedConfiguration()->supportsPVRTC()) 
+        bool isASTC = (internalFormat >= 0x93B0 && internalFormat <= 0x93BD);
+if (compressed && !isASTC && ! CCConfiguration::sharedConfiguration()->supportsPVRTC()) 
         {
 			CCLOG("cocos2d: WARNING: PVRTC images are not supported");
 			return false;
