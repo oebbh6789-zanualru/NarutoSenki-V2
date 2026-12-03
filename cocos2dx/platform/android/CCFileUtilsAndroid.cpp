@@ -193,5 +193,9 @@ string CCFileUtilsAndroid::getWritablePath()
         return "";
     }
 }
+void ccAndroidListAssets(const std::string &prefix, std::vector<std::string> &out)
+{
+    if (s_pZipFile) s_pZipFile->listFiles(prefix, out);
+}
 
 NS_CC_END
