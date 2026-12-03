@@ -532,6 +532,7 @@ bool ZipFile::setFilter(const std::string &filter)
 
 bool ZipFile::fileExists(const std::string &fileName) const
 {
+	
     bool ret = false;
     do
     {
@@ -542,7 +543,16 @@ bool ZipFile::fileExists(const std::string &fileName) const
     
     return ret;
 }
-
+void ZipFile::listFiles(const std::string &prefix, std::vector<std::string> &out) const
+{
+    if (!_data) return;
+    ZipFilePrivate::FileListContainer::const_iterator it = _data->fileList.lower_bound(prefix);
+    for (; it != _data->fileList.end(); ++it)
+    {
+        if (it->first.compare(0, prefix.length(), prefix) != 0) break;
+        out.push_back(it->first);
+    }
+}
 unsigned char *ZipFile::getFileData(const std::string &fileName, unsigned long *pSize)
 {
     return getFileData(fileName, pSize, _data);

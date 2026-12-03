@@ -207,6 +207,7 @@ namespace cocos2d
         * @since v2.0.5
         */
         bool fileExists(const std::string &fileName) const;
+        void listFiles(const std::string &prefix, std::vector<std::string> &out) const;
 
         /**
         * Get resource file data from a zip file.
