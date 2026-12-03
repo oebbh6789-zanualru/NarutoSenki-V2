@@ -62,6 +62,60 @@ bool LoadLayer::init()
 	return true;
 }
 
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+namespace cocos2d
+{
+// didefinisikan di CCFileUtilsAndroid.cpp
+void ccAndroidListAssets(const std::string &prefix, std::vector<std::string> &out);
+}
+#endif
+
+// Daftar plist tambahan milik karakter (selain Nama.plist dan Nama_Skill.plist).
+// Android: semua .plist di folder karakter dibaca otomatis (urut abjad), nama bebas.
+// Platform lain: pola Nama_2.plist, Nama_3.plist, ... dan Nama_Skill_2.plist, ...
+static vector<string> getExtraPlists(const string &name)
+{
+	vector<string> result;
+	auto dir = format("Unit/Ninja/{}/", name);
+	auto mainPlist = format("{}{}.plist", dir, name);
+	auto skillPlist = format("{}{}_Skill.plist", dir, name);
+
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+	vector<string> files;
+	cocos2d::ccAndroidListAssets("assets/" + dir, files);
+	for (const auto &f : files)
+	{
+		string path = f.substr(7); // buang "assets/"
+		if (path.size() <= dir.size() + 6)
+			continue;
+		string rest = path.substr(dir.size());
+		if (rest.find('/') != string::npos) // abaikan subfolder
+			continue;
+		if (rest.compare(rest.size() - 6, 6, ".plist") != 0)
+			continue;
+		if (path == mainPlist || path == skillPlist)
+			continue;
+		result.push_back(path);
+	}
+#else
+	for (int n = 2;; ++n)
+	{
+		auto extra = format("{}{}_{}.plist", dir, name, n);
+		if (!FileUtils::sharedFileUtils()->isFileExist(extra.c_str()))
+			break;
+		result.push_back(extra);
+	}
+	for (int n = 2;; ++n)
+	{
+		auto extra = format("{}{}_Skill_{}.plist", dir, name, n);
+		if (!FileUtils::sharedFileUtils()->isFileExist(extra.c_str()))
+			break;
+		result.push_back(extra);
+	}
+#endif
+	return result;
+}
+
 void LoadLayer::preloadIMG()
 {
 	auto herosDataVector = getGameModeHandler()->getHerosArray();
@@ -142,6 +196,9 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
 	addSprites(path);
+	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
+	for (const auto &extra : getExtraPlists(name))
+		addSprites(extra);
 	// Add extra sprites
 	if (name == HeroEnum::Jiraiya)
 	{
@@ -219,6 +276,9 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	auto name = c->getName();
 	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
 	removeSprites(path);
+	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
+	for (const auto &extra : getExtraPlists(name))
+		removeSprites(extra);
 
 	if (c->isPlayerOrCom())
 	{
