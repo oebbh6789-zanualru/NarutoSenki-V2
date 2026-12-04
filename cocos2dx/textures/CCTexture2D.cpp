@@ -714,6 +714,9 @@ bool CCTexture2D::initWithPVRFile(const char* file)
         m_bHasMipmaps = pvr->getNumberOfMipmaps() > 1;       
 
         pvr->release();
+
+        // paksa filter NEAREST untuk tekstur PVR/ASTC
+        this->setAliasTexParameters();
     }
     else
     {
