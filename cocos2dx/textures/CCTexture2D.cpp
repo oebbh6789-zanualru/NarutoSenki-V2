@@ -31,6 +31,8 @@ THE SOFTWARE.
 */
 
 #include "CCTexture2D.h"
+#include <string>
+#include <cctype>
 #include "ccConfig.h"
 #include "ccMacros.h"
 #include "CCConfiguration.h"
@@ -48,6 +50,14 @@ THE SOFTWARE.
 
 #if CC_ENABLE_CACHE_TEXTURE_DATA
     #include "CCTextureCache.h"
+#endif
+
+// Melapor ke game (didefinisikan di LoadLayer.cpp). Aman jika fungsinya tidak ada.
+#if defined(__GNUC__)
+extern void ccReportError(const char *message) __attribute__((weak));
+#define CC_REPORT_ERROR(msg) do { if (ccReportError) ccReportError(msg); } while (0)
+#else
+#define CC_REPORT_ERROR(msg) do {} while (0)
 #endif
 
 NS_CC_BEGIN
@@ -287,6 +297,11 @@ bool CCTexture2D::initWithImage(CCImage *uiImage)
     if (imageWidth > maxTextureSize || imageHeight > maxTextureSize) 
     {
         CCLOG("cocos2d: WARNING: Image (%u x %u) is bigger than the supported %u x %u", imageWidth, imageHeight, maxTextureSize, maxTextureSize);
+        {
+            char m[160];
+            snprintf(m, sizeof(m), "Gambar %ux%u terlalu besar untuk GPU perangkat ini (maksimal %ux%u).", imageWidth, imageHeight, maxTextureSize, maxTextureSize);
+            CC_REPORT_ERROR(m);
+        }
         return false;
     }
     
@@ -710,6 +725,20 @@ bool CCTexture2D::initWithPVRFile(const char* file)
         m_uPixelsHigh = pvr->getHeight();
         m_tContentSize = CCSizeMake((float)m_uPixelsWide, (float)m_uPixelsHigh);
         m_bHasPremultipliedAlpha = PVRHaveAlphaPremultiplied_;
+
+        // ASTC dari converter biasa (web) berisi alpha biasa (straight), bukan premultiplied.
+        // Jika ASTC dibuat dengan -pp-premultiply, tambahkan "_pm" pada nama file (mis. Efek_pm.astc).
+        {
+            std::string lowerName(file);
+            for (size_t i = 0; i < lowerName.size(); ++i)
+            {
+                lowerName[i] = (char)tolower((unsigned char)lowerName[i]);
+            }
+            if (lowerName.find(".astc") != std::string::npos)
+            {
+                m_bHasPremultipliedAlpha = (lowerName.find("_pm") != std::string::npos);
+            }
+        }
         m_ePixelFormat = pvr->getFormat();
         m_bHasMipmaps = pvr->getNumberOfMipmaps() > 1;       
 
@@ -721,6 +750,11 @@ bool CCTexture2D::initWithPVRFile(const char* file)
     else
     {
         CCLOG("cocos2d: Couldn't load PVR image %s", file);
+        {
+            std::string m = std::string("Tekstur gagal dimuat:\n") + file +
+                            "\n(format tidak dikenali, file rusak, atau tidak didukung GPU)";
+            CC_REPORT_ERROR(m.c_str());
+        }
     }
 
     return bRet;
