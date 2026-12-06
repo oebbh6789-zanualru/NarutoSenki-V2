@@ -372,6 +372,14 @@ void StartMenu::onEnter()
 	{
 		SimpleAudioEngine::sharedEngine()->playBackgroundMusic(MENU_MUSIC, true);
 	}
+
+	// Bersihkan cache setelah scene match benar-benar hilang (RAM turun saat kembali ke menu)
+	auto cleanDelay = DelayTime::create(0.6f);
+	auto cleanCall = CallFunc::create([]() {
+		CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
+		CCTextureCache::sharedTextureCache()->removeUnusedTextures();
+	});
+	runAction(Sequence::create(cleanDelay, cleanCall, nullptr));
 }
 
 void StartMenu::onExit()
