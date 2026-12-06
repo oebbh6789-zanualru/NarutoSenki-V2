@@ -340,6 +340,9 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 }
 
+// Dipakai StartMenu.cpp: true = bersihkan cache tekstur setelah kembali dari match
+bool g_needTextureCleanup = false;
+
 void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 {
 	vector<string> unloadVector(players.size());
@@ -353,9 +356,9 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 		}
 	}
 
-	// Bebaskan frame dan tekstur yang sudah tidak dipakai (penting kalau plist banyak)
-	CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
-	CCTextureCache::sharedTextureCache()->removeUnusedTextures();
+	// Minta menu utama membersihkan cache saat tampil (tidak dibersihkan di sini
+	// karena layar hasil match masih memakai frame dan tekstur)
+	g_needTextureCleanup = true;
 }
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)

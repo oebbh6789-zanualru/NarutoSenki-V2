@@ -1,5 +1,8 @@
 #include "StartMenu.h"
 
+// didefinisikan di LoadLayer.cpp
+extern bool g_needTextureCleanup;
+
 GameMode s_GameMode = GameMode::Classic;
 std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s_ModeHandlers = {
 	std::make_unique<Mode1v1>(),
@@ -373,13 +376,18 @@ void StartMenu::onEnter()
 		SimpleAudioEngine::sharedEngine()->playBackgroundMusic(MENU_MUSIC, true);
 	}
 
-	// Bersihkan cache setelah scene match benar-benar hilang (RAM turun saat kembali ke menu)
-	auto cleanDelay = DelayTime::create(0.6f);
-	auto cleanCall = CallFunc::create([]() {
-		CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
-		CCTextureCache::sharedTextureCache()->removeUnusedTextures();
-	});
-	runAction(Sequence::create(cleanDelay, cleanCall, nullptr));
+	// Bersihkan cache hanya setelah kembali dari match (RAM turun saat kembali ke menu)
+	if (g_needTextureCleanup)
+	{
+		g_needTextureCleanup = false;
+		auto cleanDelay = DelayTime::create(0.6f);
+		// Frame karakter sudah dilepas lewat removeSprites; cukup buang tekstur yang tak dipakai.
+		// Frame menu dan layar select sengaja tidak disentuh.
+		auto cleanCall = CallFunc::create([]() {
+			CCTextureCache::sharedTextureCache()->removeUnusedTextures();
+		});
+		runAction(Sequence::create(cleanDelay, cleanCall, nullptr));
+	}
 }
 
 void StartMenu::onExit()
