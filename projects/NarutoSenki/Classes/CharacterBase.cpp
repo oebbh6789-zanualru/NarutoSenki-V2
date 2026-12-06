@@ -6,6 +6,7 @@
 #include "MyUtils/CCShake.h"
 #include "Systems/CommandSystem.hpp"
 #include "Utils/Debug/UnitDebug.hpp"
+#include "Utils/CrashReporter.hpp"
 
 CharacterBase::CharacterBase()
 {
@@ -987,7 +988,15 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 			if (key == "f")
 			{
 				auto frame = getSpriteFrame(keyValue);
-				spriteFrames.pushBack(frame);
+				if (frame == nullptr)
+				{
+					// Peringatan saja: frame dilewati, game tidak ditutup
+					CrashReporter::warn("Frame tidak ditemukan: " + keyValue + "\n(karakter " + getName() + ")");
+				}
+				else
+				{
+					spriteFrames.pushBack(frame);
+				}
 			}
 			else
 			{
@@ -1002,11 +1011,15 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				}
 				else if (key == "setSound")
 				{
+					if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+						SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
 					auto call = CallFunc::create(std::bind(&CharacterBase::setSound, this, keyValue));
 					list.pushBack(call);
 				}
 				else if (key == "setDSound")
 				{
+					if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+						SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
 					auto call = CallFunc::create(std::bind(&CharacterBase::setDSound, this, keyValue));
 					list.pushBack(call);
 				}
@@ -1926,19 +1939,11 @@ void CharacterBase::setSound(const string &file)
 {
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 	{
-		bool _isPlayable = false;
-		if (isPlayer() ||
-			abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
-		{
-			_isPlayable = true;
-		}
-		if (getGameLayer()->controlChar)
-		{
-			if (abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2)
-			{
-				_isPlayable = true;
-			}
-		}
+		// Suara penuh hanya untuk karakter pemain (termasuk yang sedang dikendalikan
+		// pemain dan summon/klon miliknya). Bot dan pemain lain tidak bersuara.
+		bool _isPlayable = isPlayer() ||
+						   (getGameLayer()->controlChar == this) ||
+						   (_master && _master->isPlayer());
 
 		if (_isPlayable)
 		{
