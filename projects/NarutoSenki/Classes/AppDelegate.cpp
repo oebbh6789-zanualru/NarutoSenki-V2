@@ -3,6 +3,7 @@
 #include "script_support/CCScriptSupport.h"
 
 #include "Systems/Initializer.hpp"
+#include "Utils/CrashReporter.hpp"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 #include <CoreFoundation/CoreFoundation.h>
@@ -20,6 +21,9 @@ AppDelegate::~AppDelegate()
 
 bool AppDelegate::applicationDidFinishLaunching()
 {
+	// 0. pasang penangkap crash (paling awal)
+	CrashReporter::install();
+
 	// 1. initialize lua
 	auto pEngine = LuaEngine::defaultEngine();
 	CCScriptEngineManager::sharedManager()->setScriptEngine(pEngine);
@@ -170,11 +174,17 @@ bool AppDelegate::applicationDidFinishLaunching()
 	string path = FileUtils::sharedFileUtils()->fullPathForFilename("main.lua");
 	pEngine->executeScriptFile(path.c_str());
 
+	// Tampilkan laporan crash sesi sebelumnya (jika ada), lalu mulai mencatat
+	CrashReporter::showPendingReport();
+	CrashReporter::markForeground();
+
 	return true;
 }
 
 void AppDelegate::applicationDidEnterBackground()
 {
+	CrashReporter::markBackground();
+
 	Director::sharedDirector()->stopAnimation();
 
 	SimpleAudioEngine::sharedEngine()->pauseBackgroundMusic();
@@ -182,6 +192,8 @@ void AppDelegate::applicationDidEnterBackground()
 
 void AppDelegate::applicationWillEnterForeground()
 {
+	CrashReporter::markForeground();
+
 	Director::sharedDirector()->startAnimation();
 
 	SimpleAudioEngine::sharedEngine()->resumeBackgroundMusic();

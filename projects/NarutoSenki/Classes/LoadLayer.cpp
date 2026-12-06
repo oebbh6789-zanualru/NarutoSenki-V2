@@ -1,5 +1,6 @@
 #include "LoadLayer.h"
 #include "GameMode/GameModeImpl.h"
+#include "Utils/CrashReporter.hpp"
 
 LoadLayer::LoadLayer()
 {
@@ -188,17 +189,30 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
 	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
+	{
+		CrashReporter::breadcrumb(format("memuat plist {}", path).c_str());
 		addSprites(path);
+	}
 	// else
 	// CCLOG("Not found file %s", path);
 
 	KTools::prepareFileOGG(name);
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
+	if (!FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
+	{
+		// Tampilkan pop up error alih-alih langsung force close
+		CCMessageBox(format("Plist tidak ditemukan:\n{}", path).c_str(), "Error plist");
+		return;
+	}
+	CrashReporter::breadcrumb(format("memuat plist {}", path).c_str());
 	addSprites(path);
 	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
 	for (const auto &extra : getExtraPlists(name))
+	{
+		CrashReporter::breadcrumb(format("memuat plist {}", extra).c_str());
 		addSprites(extra);
+	}
 	// Add extra sprites
 	if (name == HeroEnum::Jiraiya)
 	{
@@ -405,6 +419,7 @@ void LoadLayer::preloadAudio()
 
 void LoadLayer::onLoadFinish(float dt)
 {
+	CrashReporter::breadcrumb("membuat scene match");
 	Scene *gameScene = Scene::create();
 
 	_hudLayer = HudLayer::create();
