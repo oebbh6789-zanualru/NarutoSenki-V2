@@ -352,6 +352,10 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 			unloadVector.push_back(name);
 		}
 	}
+
+	// Bebaskan frame dan tekstur yang sudah tidak dipakai (penting kalau plist banyak)
+	CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
+	CCTextureCache::sharedTextureCache()->removeUnusedTextures();
 }
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
