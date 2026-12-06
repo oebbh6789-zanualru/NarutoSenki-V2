@@ -9,6 +9,8 @@
 #include <string>
 #include <cstring>
 #include <cstdio>
+#include <exception>
+#include <stdexcept>
 #include "platform/CCCommon.h"
 #include "platform/CCFileUtils.h"
 
@@ -26,6 +28,7 @@ inline char g_crashPath[512] = {0};
 inline char g_runPath[512] = {0};
 inline char g_last[320] = {0};
 inline bool g_active = false;
+inline bool g_reasonWritten = false; // true jika penyebab sudah ditulis oleh onTerminate
 
 inline int residentMB()
 {
@@ -81,6 +84,13 @@ inline void breadcrumb(const char *text)
 
 inline void onSignal(int sig, siginfo_t *, void *)
 {
+	if (g_reasonWritten)
+	{
+		// onTerminate sudah menulis penyebab lengkap; jangan ditimpa
+		signal(sig, SIG_DFL);
+		raise(sig);
+		return;
+	}
 	int fd = open(g_crashPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 	if (fd >= 0)
 	{
@@ -102,9 +112,51 @@ inline void onSignal(int sig, siginfo_t *, void *)
 	raise(sig);
 }
 
+// Dipanggil saat ada C++ exception yang tidak tertangkap (penyebab paling umum SIGABRT)
+inline void onTerminate()
+{
+	static char what[400];
+	snprintf(what, sizeof(what), "%s", "abort tanpa exception (lihat logcat)");
+	bool isException = false;
+	try
+	{
+		std::exception_ptr p = std::current_exception();
+		if (p)
+			std::rethrow_exception(p);
+	}
+	catch (const std::exception &e)
+	{
+		snprintf(what, sizeof(what), "%s", e.what());
+		isException = true;
+	}
+	catch (...)
+	{
+		snprintf(what, sizeof(what), "%s", "exception non-standar");
+		isException = true;
+	}
+
+	if (isException)
+	{
+		int fd = open(g_crashPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		if (fd >= 0)
+		{
+			wr(fd, "Jenis: C++ exception tidak tertangkap\nPenyebab: ");
+			wr(fd, what);
+			wr(fd, "\nTerakhir: ");
+			wr(fd, g_last);
+			wr(fd, "\n");
+			close(fd);
+			g_reasonWritten = true;
+		}
+	}
+	abort();
+}
+
 // Panggil paling awal di AppDelegate::applicationDidFinishLaunching
 inline void install()
 {
+	std::set_terminate(onTerminate);
+
 	std::string dir = cocos2d::CCFileUtils::sharedFileUtils()->getWritablePath();
 	snprintf(g_crashPath, sizeof(g_crashPath), "%scrash.log", dir.c_str());
 	snprintf(g_runPath, sizeof(g_runPath), "%srunning.tmp", dir.c_str());
