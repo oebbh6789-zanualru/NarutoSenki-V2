@@ -2,6 +2,19 @@
 #include "GameMode/GameModeImpl.h"
 #include "Utils/CrashReporter.hpp"
 
+// Pembungkus addSprites/removeSprites yang mencatat jejak untuk laporan crash
+static void loadPlist(const string &p)
+{
+	CrashReporter::breadcrumb(("memuat plist " + p).c_str());
+	addSprites(p);
+}
+
+static void unloadPlist(const string &p)
+{
+	CrashReporter::breadcrumb(("melepas plist " + p).c_str());
+	removeSprites(p);
+}
+
 LoadLayer::LoadLayer()
 {
 	loadNum = 0;
@@ -149,19 +162,19 @@ void LoadLayer::preloadIMG()
 
 	if (_isHardCoreMode)
 	{
-		addSprites(kGuardian_Han);
-		addSprites(kGuardian_Roshi);
+		loadPlist(kGuardian_Han);
+		loadPlist(kGuardian_Roshi);
 		KTools::prepareFileOGG(GuardianEnum::Han);
 		KTools::prepareFileOGG(GuardianEnum::Roshi);
 	}
-	addSprites(kFlog_Kotetsu);
-	addSprites(kFlog_FemalePain);
+	loadPlist(kFlog_Kotetsu);
+	loadPlist(kFlog_FemalePain);
 
-	addSprites(kFlog_Izumo);
-	addSprites(kFlog_Kakashi);
+	loadPlist(kFlog_Izumo);
+	loadPlist(kFlog_Kakashi);
 
-	addSprites(kFlog_Pain);
-	addSprites(kFlog_Obito);
+	loadPlist(kFlog_Pain);
+	loadPlist(kFlog_Obito);
 
 	KTools::prepareFileOGG("Effect");
 	KTools::prepareFileOGG("Ougis");
@@ -190,12 +203,12 @@ void LoadLayer::perloadCharIMG(const string &name)
 	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
 	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
 	{
-		CrashReporter::breadcrumb(format("memuat plist {}", path).c_str());
-		addSprites(path);
+		loadPlist(path);
 	}
 	// else
 	// CCLOG("Not found file %s", path);
 
+	CrashReporter::breadcrumb(("menyiapkan audio " + name).c_str());
 	KTools::prepareFileOGG(name);
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
@@ -205,78 +218,77 @@ void LoadLayer::perloadCharIMG(const string &name)
 		CCMessageBox(format("Plist tidak ditemukan:\n{}", path).c_str(), "Error plist");
 		return;
 	}
-	CrashReporter::breadcrumb(format("memuat plist {}", path).c_str());
-	addSprites(path);
+	loadPlist(path);
+	CrashReporter::breadcrumb(("mencari plist tambahan " + name).c_str());
 	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
 	for (const auto &extra : getExtraPlists(name))
 	{
-		CrashReporter::breadcrumb(format("memuat plist {}", extra).c_str());
-		addSprites(extra);
+		loadPlist(extra);
 	}
 	// Add extra sprites
 	if (name == HeroEnum::Jiraiya)
 	{
-		addSprites(mk_ninja_plist("SageJiraiya"));
+		loadPlist(mk_ninja_plist("SageJiraiya"));
 		KTools::prepareFileOGG(HeroEnum::SageJiraiya);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
-		addSprites(mk_kugutsu_plist("Karasu"));
-		addSprites(mk_kugutsu_plist("Sanshouuo"));
-		addSprites(mk_kugutsu_plist("Saso"));
+		loadPlist(mk_kugutsu_plist("Karasu"));
+		loadPlist(mk_kugutsu_plist("Sanshouuo"));
+		loadPlist(mk_kugutsu_plist("Saso"));
 	}
 	else if (name == HeroEnum::Chiyo)
 	{
-		addSprites(mk_kugutsu_plist("Parents"));
+		loadPlist(mk_kugutsu_plist("Parents"));
 	}
 	else if (name == HeroEnum::Kakuzu)
 	{
-		addSprites(mk_kugutsu_plist("MaskRaiton"));
-		addSprites(mk_kugutsu_plist("MaskFuton"));
-		addSprites(mk_kugutsu_plist("MaskKaton"));
+		loadPlist(mk_kugutsu_plist("MaskRaiton"));
+		loadPlist(mk_kugutsu_plist("MaskFuton"));
+		loadPlist(mk_kugutsu_plist("MaskKaton"));
 	}
 	else if (name == HeroEnum::Naruto)
 	{
-		addSprites(mk_ninja_plist("RikudoNaruto"));
-		addSprites(mk_ninja_plist("SageNaruto"));
-		addSprites(mk_kuchiyose_plist("Kurama"));
+		loadPlist(mk_ninja_plist("RikudoNaruto"));
+		loadPlist(mk_ninja_plist("SageNaruto"));
+		loadPlist(mk_kuchiyose_plist("Kurama"));
 		KTools::prepareFileOGG(HeroEnum::SageNaruto);
 		KTools::prepareFileOGG(HeroEnum::RikudoNaruto);
 	}
 	else if (name == HeroEnum::Lee)
 	{
-		addSprites(mk_ninja_plist("RockLee"));
+		loadPlist(mk_ninja_plist("RockLee"));
 	}
 	else if (name == HeroEnum::Tsunade)
 	{
-		addSprites(mk_kuchiyose_plist("Slug"));
+		loadPlist(mk_kuchiyose_plist("Slug"));
 	}
 	else if (name == HeroEnum::Kakashi)
 	{
-		addSprites(mk_kuchiyose_plist("DogWall"));
+		loadPlist(mk_kuchiyose_plist("DogWall"));
 	}
 	else if (name == HeroEnum::Deidara)
 	{
-		addSprites(mk_kuchiyose_plist("Centipede"));
+		loadPlist(mk_kuchiyose_plist("Centipede"));
 	}
 	else if (name == HeroEnum::Pain)
 	{
-		addSprites(mk_ninja_plist("AnimalPath"));
-		addSprites(mk_ninja_plist("AsuraPath"));
-		addSprites(mk_ninja_plist("NarakaPath"));
-		// addSprites(mk_ninja_plist("HumanPath"));
-		// addSprites(mk_ninja_plist("PertaPath"));
-		addSprites(mk_ninja_plist("Nagato"));
+		loadPlist(mk_ninja_plist("AnimalPath"));
+		loadPlist(mk_ninja_plist("AsuraPath"));
+		loadPlist(mk_ninja_plist("NarakaPath"));
+		// loadPlist(mk_ninja_plist("HumanPath"));
+		// loadPlist(mk_ninja_plist("PertaPath"));
+		loadPlist(mk_ninja_plist("Nagato"));
 		KTools::prepareFileOGG(HeroEnum::Nagato);
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
-		addSprites(mk_ninja_plist("ImmortalSasuke"));
+		loadPlist(mk_ninja_plist("ImmortalSasuke"));
 		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke);
 	}
 	else if (name == HeroEnum::Kiba)
 	{
-		addSprites(mk_kuchiyose_plist("Akamaru"));
+		loadPlist(mk_kuchiyose_plist("Akamaru"));
 	}
 }
 
@@ -289,10 +301,10 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 
 	auto name = c->getName();
 	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
-	removeSprites(path);
+	unloadPlist(path);
 	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
 	for (const auto &extra : getExtraPlists(name))
-		removeSprites(extra);
+		unloadPlist(extra);
 
 	if (c->isPlayerOrCom())
 	{
@@ -301,56 +313,56 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 
 	if (name == HeroEnum::Jiraiya)
 	{
-		removeSprites(mk_ninja_plist("SageJiraiya"));
+		unloadPlist(mk_ninja_plist("SageJiraiya"));
 		KTools::prepareFileOGG(HeroEnum::SageJiraiya, true);
 	}
 	else if (name == HeroEnum::Kankuro)
 	{
-		removeSprites(mk_kugutsu_plist("Karasu"));
-		removeSprites(mk_kugutsu_plist("Sanshouuo"));
-		removeSprites(mk_kugutsu_plist("Saso"));
+		unloadPlist(mk_kugutsu_plist("Karasu"));
+		unloadPlist(mk_kugutsu_plist("Sanshouuo"));
+		unloadPlist(mk_kugutsu_plist("Saso"));
 	}
 	else if (name == HeroEnum::Kakuzu)
 	{
-		removeSprites(mk_kugutsu_plist("MaskFuton"));
-		removeSprites(mk_kugutsu_plist("MaskRaiton"));
-		removeSprites(mk_kugutsu_plist("MaskKaton"));
+		unloadPlist(mk_kugutsu_plist("MaskFuton"));
+		unloadPlist(mk_kugutsu_plist("MaskRaiton"));
+		unloadPlist(mk_kugutsu_plist("MaskKaton"));
 	}
 	else if (name == HeroEnum::Naruto)
 	{
-		removeSprites(mk_ninja_plist("SageNaruto"));
-		removeSprites(mk_ninja_plist("RikudoNaruto"));
+		unloadPlist(mk_ninja_plist("SageNaruto"));
+		unloadPlist(mk_ninja_plist("RikudoNaruto"));
 		KTools::prepareFileOGG(HeroEnum::SageNaruto, true);
 		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true);
 	}
 	else if (name == HeroEnum::RockLee)
 	{
-		removeSprites(mk_ninja_plist("Lee"));
+		unloadPlist(mk_ninja_plist("Lee"));
 	}
 	else if (name == HeroEnum::Lee)
 	{
-		removeSprites(mk_ninja_plist("RockLee"));
+		unloadPlist(mk_ninja_plist("RockLee"));
 	}
 	else if (name == HeroEnum::Sasuke)
 	{
 		KTools::prepareFileOGG(HeroEnum::ImmortalSasuke, true);
-		removeSprites(mk_ninja_plist("ImmortalSasuke"));
+		unloadPlist(mk_ninja_plist("ImmortalSasuke"));
 	}
 	else if (name == HeroEnum::Pain)
 	{
 		KTools::prepareFileOGG(HeroEnum::Nagato, true);
-		removeSprites(mk_ninja_plist("AnimalPath"));
-		removeSprites(mk_ninja_plist("AsuraPath"));
-		removeSprites(mk_ninja_plist("NarakaPath"));
-		// addSprites(mk_ninja_plist("HumanPath"));
-		// addSprites(mk_ninja_plist("PertaPath"));
-		removeSprites(mk_ninja_plist("Nagato"));
+		unloadPlist(mk_ninja_plist("AnimalPath"));
+		unloadPlist(mk_ninja_plist("AsuraPath"));
+		unloadPlist(mk_ninja_plist("NarakaPath"));
+		// loadPlist(mk_ninja_plist("HumanPath"));
+		// loadPlist(mk_ninja_plist("PertaPath"));
+		unloadPlist(mk_ninja_plist("Nagato"));
 	}
 	else if (name == HeroEnum::Nagato)
 	{
-		removeSprites(mk_ninja_plist("AnimalPath"));
-		removeSprites(mk_ninja_plist("AsuraPath"));
-		removeSprites(mk_ninja_plist("NarakaPath"));
+		unloadPlist(mk_ninja_plist("AnimalPath"));
+		unloadPlist(mk_ninja_plist("AsuraPath"));
+		unloadPlist(mk_ninja_plist("NarakaPath"));
 	}
 }
 
