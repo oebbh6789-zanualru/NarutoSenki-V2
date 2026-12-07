@@ -384,6 +384,7 @@ void StartMenu::onEnter()
 		// Frame karakter sudah dilepas lewat removeSprites; cukup buang tekstur yang tak dipakai.
 		// Frame menu dan layar select sengaja tidak disentuh.
 		auto cleanCall = CallFunc::create([]() {
+			SpriteFrameCache::getInstance()->removeUnusedSpriteFrames();
 			CCTextureCache::sharedTextureCache()->removeUnusedTextures();
 		});
 		runAction(Sequence::create(cleanDelay, cleanCall, nullptr));
