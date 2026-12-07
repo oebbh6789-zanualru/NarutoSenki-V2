@@ -1937,6 +1937,7 @@ void CharacterBase::disableEffect()
 
 void CharacterBase::setSound(const string &file)
 {
+	CrashReporter::note("memutar suara " + file + " (karakter " + getName() + ")");
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 	{
 		// Suara penuh hanya untuk karakter pemain (termasuk yang sedang dikendalikan
@@ -1955,6 +1956,7 @@ void CharacterBase::setSound(const string &file)
 
 void CharacterBase::setDSound(const string &file)
 {
+	CrashReporter::note("memutar suara hit " + file + " (karakter " + getName() + ")");
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 	{
 		bool _isPlayable = false;
@@ -2756,6 +2758,7 @@ void CharacterBase::stopJump(int stopTime)
 
 void CharacterBase::setBullet(const string &bulletName)
 {
+	CrashReporter::note("membuat peluru " + bulletName + " (oleh " + getName() + ")");
 	auto bullet = Bullet::create();
 	bullet->setID(bulletName, Role::Bullet, _group);
 	bullet->idle();
@@ -2978,6 +2981,7 @@ void CharacterBase::removeAllClones()
 
 void CharacterBase::setMon(const string &monName)
 {
+	CrashReporter::note("membuat monster " + monName + " (oleh " + getName() + ")");
 	float monsterStayTime = _attackRangeY;
 
 	auto monster = Monster::create();
@@ -4370,6 +4374,7 @@ void CharacterBase::knockDown()
 
 void CharacterBase::dead()
 {
+	CrashReporter::note("karakter mati: " + getName());
 	getGameModeHandler()->onCharacterDead(this);
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");
 
