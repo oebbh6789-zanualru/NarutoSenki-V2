@@ -5,6 +5,12 @@
 // Pembungkus addSprites/removeSprites yang mencatat jejak untuk laporan crash
 static void loadPlist(const string &p)
 {
+	if (!FileUtils::sharedFileUtils()->isFileExist(p.c_str()))
+	{
+		// Peringatan saja, game tidak ditutup
+		CrashReporter::warn("Plist tidak ditemukan:\n" + p);
+		return;
+	}
 	CrashReporter::breadcrumb(("memuat plist " + p).c_str());
 	addSprites(p);
 }
@@ -12,7 +18,17 @@ static void loadPlist(const string &p)
 static void unloadPlist(const string &p)
 {
 	CrashReporter::breadcrumb(("melepas plist " + p).c_str());
+	// Unit tertentu (mis. Parents milik Chiyo) tidak punya plist di path standar.
+	// Melepas plist yang tidak ada membuat engine mengakses data kosong dan crash.
+	if (!FileUtils::sharedFileUtils()->isFileExist(p.c_str()))
+		return;
 	removeSprites(p);
+}
+
+// Dipanggil oleh engine (CCTexture2D dan CCTexturePVR) saat memuat tekstur gagal
+void ccReportError(const char *message)
+{
+	CrashReporter::warn(message);
 }
 
 LoadLayer::LoadLayer()
@@ -214,8 +230,8 @@ void LoadLayer::perloadCharIMG(const string &name)
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
 	if (!FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
 	{
-		// Tampilkan pop up error alih-alih langsung force close
-		CCMessageBox(format("Plist tidak ditemukan:\n{}", path).c_str(), "Error plist");
+		// Tampilkan peringatan alih-alih langsung force close
+		CrashReporter::warn(format("Plist utama karakter tidak ditemukan:\n{}", path));
 		return;
 	}
 	loadPlist(path);
@@ -294,7 +310,9 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 void LoadLayer::unloadCharIMG(CharacterBase *c)
 {
-	if (c == nullptr || c->isClone() || c->isSummon())
+	// Wayang (kugutsu) seperti Parents tidak punya plist di Unit/Ninja/<nama>/;
+	// plist-nya dilepas lewat cabang karakter pemiliknya (Kankuro, Chiyo, dll)
+	if (c == nullptr || c->isClone() || c->isSummon() || c->isKugutsu())
 	{
 		return;
 	}
@@ -321,6 +339,10 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 		unloadPlist(mk_kugutsu_plist("Karasu"));
 		unloadPlist(mk_kugutsu_plist("Sanshouuo"));
 		unloadPlist(mk_kugutsu_plist("Saso"));
+	}
+	else if (name == HeroEnum::Chiyo)
+	{
+		unloadPlist(mk_kugutsu_plist("Parents"));
 	}
 	else if (name == HeroEnum::Kakuzu)
 	{
