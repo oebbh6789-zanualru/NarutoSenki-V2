@@ -174,6 +174,13 @@ inline void writeReport(const char *jenis, const char *penyebab)
 	close(fd);
 }
 
+// Catatan ringan (hanya di memori, tanpa tulis file) untuk kegiatan yang sering terjadi,
+// mis. memutar suara atau membuat monster. Ikut dilaporkan jika game crash.
+inline void note(const std::string &text)
+{
+	snprintf(g_last, sizeof(g_last), "%s", text.c_str());
+}
+
 inline void onSignal(int sig, siginfo_t *, void *)
 {
 	if (!g_reportWritten)
@@ -375,6 +382,38 @@ inline std::string describePlist(const std::string &plist)
 	return out;
 }
 
+// Ambil frame yang berasal dari library game sendiri (bukan library sistem)
+inline std::string gameFrames(const std::string &trace)
+{
+	Dl_info di;
+	std::string ours;
+	if (dladdr((void *)&gameFrames, &di) && di.dli_fname)
+	{
+		const char *sl = strrchr(di.dli_fname, '/');
+		ours = sl ? sl + 1 : di.dli_fname;
+	}
+	if (ours.empty())
+		return "";
+
+	std::string out;
+	int count = 0;
+	size_t pos = 0;
+	while (pos < trace.size() && count < 8)
+	{
+		size_t e = trace.find('\n', pos);
+		if (e == std::string::npos)
+			e = trace.size();
+		std::string line = trace.substr(pos, e - pos);
+		if (line.find(" " + ours + "+0x") != std::string::npos)
+		{
+			out += line + "\n";
+			++count;
+		}
+		pos = e + 1;
+	}
+	return out;
+}
+
 // Temuan dari resource yang sedang diproses saat crash (hanya fakta)
 inline std::string findings(const std::string &last)
 {
@@ -436,6 +475,12 @@ inline void showPendingReport()
 		std::string why = readSystemLogReason();
 		if (!why.empty())
 			msg += "Log sistem:\n" + why;
+		if (k != std::string::npos)
+		{
+			std::string frames = demangleTrace(gameFrames(crash.substr(k)));
+			if (!frames.empty())
+				msg += "Jejak kode game:\n" + frames;
+		}
 	}
 	else if (!run.empty())
 	{
@@ -474,6 +519,7 @@ inline void markBackground()
 #else
 
 inline void breadcrumb(const char *) {}
+inline void note(const std::string &) {}
 inline void install() {}
 inline void showPendingReport() {}
 inline void markForeground() {}
