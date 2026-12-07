@@ -1,4 +1,4 @@
-name: Build Naruto Senki APK
+name: Build Naruto Senkii APK
 
 on:
   workflow_dispatch:
