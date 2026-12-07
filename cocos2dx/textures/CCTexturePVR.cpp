@@ -36,6 +36,14 @@ THE SOFTWARE.
 #include <ctype.h>
 #include <cctype>
 
+// Melapor ke game (didefinisikan di LoadLayer.cpp). Aman jika fungsinya tidak ada.
+#if defined(__GNUC__)
+extern void ccReportError(const char *message) __attribute__((weak));
+#define CC_REPORT_ERROR(msg) do { if (ccReportError) ccReportError(msg); } while (0)
+#else
+#define CC_REPORT_ERROR(msg) do {} while (0)
+#endif
+
 NS_CC_BEGIN
 
 #define PVR_TEXTURE_FLAG_TYPE_MASK    0xff
@@ -577,6 +585,7 @@ bool CCTexturePVR::createGLTexture()
         if (compressed && !isASTC && ! CCConfiguration::sharedConfiguration()->supportsPVRTC()) 
         {
 			CCLOG("cocos2d: WARNING: PVRTC images are not supported");
+			CC_REPORT_ERROR("Tekstur PVRTC tidak didukung GPU perangkat ini.");
 			return false;
 		}
         
@@ -601,6 +610,13 @@ bool CCTexturePVR::createGLTexture()
 		if (err != GL_NO_ERROR)
 		{
 			CCLOG("cocos2d: TexturePVR: Error uploading compressed texture level: %u . glError: 0x%04X", i, err);
+			{
+				char m[220];
+				snprintf(m, sizeof(m), "Gagal mengunggah tekstur %s ke GPU (kode GL 0x%04X). %s",
+						 isASTC ? "ASTC" : "terkompresi", err,
+						 isASTC ? "Kemungkinan GPU perangkat ini tidak mendukung ASTC." : "Format mungkin tidak didukung perangkat.");
+				CC_REPORT_ERROR(m);
+			}
 			return false;
 		}
         
@@ -638,6 +654,9 @@ bool CCTexturePVR::initWithContentsOfFile(const char* path)
     
     if (pvrlen < 0)
     {
+        char m[512];
+        snprintf(m, sizeof(m), "Tekstur tidak ditemukan atau rusak:\n%s", path);
+        CC_REPORT_ERROR(m);
         this->release();
         return false;
     }
