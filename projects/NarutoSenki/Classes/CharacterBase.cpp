@@ -975,6 +975,7 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 	FiniteTimeAction *tempAction;
 	FiniteTimeAction *seq;
 	Ref *tObject;
+	bool missingFrames = false; // ada frame yang tidak ditemukan di plist
 
 	CCARRAY_FOREACH(ationArray, tObject)
 	{
@@ -992,6 +993,7 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					// Peringatan saja: frame dilewati, game tidak ditutup
 					CrashReporter::warn("Frame tidak ditemukan: " + keyValue + "\n(karakter " + getName() + ")");
+					missingFrames = true;
 				}
 				else
 				{
@@ -1003,7 +1005,8 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				tempAnimation = Animation::createWithSpriteFrames(spriteFrames, 1.0f / fps);
 				tempAction = Animate::create(tempAnimation);
 
-				list.pushBack(tempAction);
+				if (tempAction)
+					list.pushBack(tempAction);
 				if (key == "setAttackBox")
 				{
 					auto call = CallFunc::create(std::bind(&CharacterBase::setAttackBox, this, keyValue));
@@ -1132,9 +1135,12 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				}
 				else if (key == "setShadow")
 				{
-					auto frame = spriteFrames.at(spriteFrames.size() - 1);
-					auto call = CallFunc::create(std::bind(&CharacterBase::setShadow, this, frame));
-					list.pushBack(call);
+					if (!spriteFrames.empty())
+					{
+						auto frame = spriteFrames.at(spriteFrames.size() - 1);
+						auto call = CallFunc::create(std::bind(&CharacterBase::setShadow, this, frame));
+						list.pushBack(call);
+					}
 				}
 				else if (key == "setTransform")
 				{
@@ -1166,7 +1172,17 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 	{
 		tempAnimation = Animation::createWithSpriteFrames(spriteFrames, 1.0f / fps);
 		tempAction = Animate::create(tempAnimation);
-		list.pushBack(tempAction);
+		if (tempAction)
+			list.pushBack(tempAction);
+	}
+
+	// Animasi yang frame-nya hilang bisa menghasilkan daftar aksi kosong atau terlalu pendek.
+	// Engine menutup game kalau Sequence/RepeatForever dibuat dari daftar seperti itu,
+	// jadi diganti aksi tunggu pendek (animasi kosong, game tetap berjalan).
+	if (list.empty() || missingFrames)
+	{
+		while (list.size() < 2)
+			list.pushBack(DelayTime::create(0.1f));
 	}
 
 	if (isLoop)
