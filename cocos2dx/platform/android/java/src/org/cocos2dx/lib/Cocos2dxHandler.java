@@ -74,11 +74,20 @@ public class Cocos2dxHandler extends Handler {
 	}
 	
 	private void showDialog(Message msg) {
-		Cocos2dxActivity theActivity = this.mActivity.get();
-		DialogMessage dialogMessage = (DialogMessage)msg.obj;
+		final Cocos2dxActivity theActivity = this.mActivity.get();
+		final DialogMessage dialogMessage = (DialogMessage)msg.obj;
 		new AlertDialog.Builder(theActivity)
 		.setTitle(dialogMessage.titile)
 		.setMessage(dialogMessage.message)
+		.setNeutralButton("Salin", new DialogInterface.OnClickListener() {
+			@Override
+			public void onClick(DialogInterface dialog, int which) {
+				android.content.ClipboardManager cm = (android.content.ClipboardManager)
+					theActivity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+				cm.setPrimaryClip(android.content.ClipData.newPlainText("laporan", dialogMessage.message));
+				android.widget.Toast.makeText(theActivity, "Disalin", android.widget.Toast.LENGTH_SHORT).show();
+			}
+		})
 		.setPositiveButton("Ok", 
 				new DialogInterface.OnClickListener() {
 					
