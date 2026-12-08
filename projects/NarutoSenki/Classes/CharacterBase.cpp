@@ -602,6 +602,11 @@ void CharacterBase::acceptAttack(Ref *object)
 							autoFlip(attacker);
 							floatUP(128, true);
 						}
+				 		else if (hitType == "air_hit")
+						{
+							autoFlip(attacker);
+							floatUP(99, true);
+						}
 						else if (hitType == "b_hit")
 						{
 							autoFlip(attacker);
@@ -934,6 +939,17 @@ void CharacterBase::acceptAttack(Ref *object)
 								floatUP(128, true);
 							}
 						}
+		 				else if (hitType == "air_hit")
+						{
+							autoFlip(attacker);
+							if (_state != State::OATTACK ||
+								(_state == State::OATTACK &&
+								 (attacker->_state == State::O2ATTACK ||
+								  attacker->_state == State::OATTACK)))
+							{
+								floatUP(99, true);
+							}
+						}
 						else if (hitType == "b_hit")
 						{
 							autoFlip(attacker);
@@ -1031,13 +1047,7 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 					if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 						SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
 
-					// UJI A: popup sekali saja saat kunci terbaca (hapus setelah selesai uji)
-					static bool shownA = false;
-					if (!shownA)
-					{
-						shownA = true;
-						CrashReporter::warn("UJI A: setASound terbaca\nsuara: " + keyValue + "\nkarakter: " + getName());
-					}
+					
 
 					auto call = CallFunc::create([this, keyValue]() {
 						if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
@@ -1047,13 +1057,7 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 						if (!playable && getGameLayer()->controlChar)
 							playable = abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2;
 
-						// UJI B: popup sekali saja saat kunci dijalankan (hapus setelah selesai uji)
-						static bool shownB = false;
-						if (!shownB)
-						{
-							shownB = true;
-							CrashReporter::warn("UJI B: setASound dijalankan\nsuara: " + keyValue + "\nkarakter: " + getName() + "\nbisa diputar: " + (playable ? "ya" : "tidak"));
-						}
+						
 
 						if (playable)
 						{
@@ -1609,6 +1613,12 @@ void CharacterBase::removeDamageDisplay(CCNode *damageDisplay)
 
 void CharacterBase::setDamgeEffect(const string &type)
 {
+		// air_hit memakai efek visual yang sama dengan f_hit
+	if (type == "air_hit")
+	{
+		setDamgeEffect("f_hit");
+		return;
+	}
 	if (isPlayer() || abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2)
 	{
 		if (damageEffectCount < 2)
@@ -4405,7 +4415,9 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
 			_floatAwayAction = JumpTo::create(1.0f, Vec2(posX + (_isFlipped ? 128 : -128), posY), 64, 1);
 		else
 			_floatAwayAction = JumpTo::create(0.3f, Vec2(posX + (_isFlipped ? 8 : -8), posY), 16, 1);
-
+		else if (floatHeight == 99) // airborne: naik lurus ke atas, melayang, lalu jatuh
+			_floatAwayAction = JumpTo::create(1.4f, Vec2(posX, posY), 80, 1);
+			
 		auto call = CallFunc::create(std::bind(&CharacterBase::knockDown, this));
 		_floatUPAction = newSequence(_floatAwayAction, call);
 
