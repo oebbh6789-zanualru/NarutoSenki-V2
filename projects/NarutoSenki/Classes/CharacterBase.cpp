@@ -1026,11 +1026,19 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 					auto call = CallFunc::create(std::bind(&CharacterBase::setDSound, this, keyValue));
 					list.pushBack(call);
 				}
-				else if (key == "setASound")
+								else if (key == "setASound")
 				{
-					// Suara untuk semua karakter di dekat pemain (pemain dan bot), tanpa syarat harus mengenai lawan
 					if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 						SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
+
+					// UJI A: popup sekali saja saat kunci terbaca (hapus setelah selesai uji)
+					static bool shownA = false;
+					if (!shownA)
+					{
+						shownA = true;
+						CrashReporter::warn("UJI A: setASound terbaca\nsuara: " + keyValue + "\nkarakter: " + getName());
+					}
+
 					auto call = CallFunc::create([this, keyValue]() {
 						if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
 							return;
@@ -1038,6 +1046,15 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 										abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2;
 						if (!playable && getGameLayer()->controlChar)
 							playable = abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2;
+
+						// UJI B: popup sekali saja saat kunci dijalankan (hapus setelah selesai uji)
+						static bool shownB = false;
+						if (!shownB)
+						{
+							shownB = true;
+							CrashReporter::warn("UJI B: setASound dijalankan\nsuara: " + keyValue + "\nkarakter: " + getName() + "\nbisa diputar: " + (playable ? "ya" : "tidak"));
+						}
+
 						if (playable)
 						{
 							SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
