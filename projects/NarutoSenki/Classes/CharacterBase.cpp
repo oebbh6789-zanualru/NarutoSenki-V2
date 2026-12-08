@@ -4410,13 +4410,13 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
 		ActionInterval *_floatAwayAction;
 
 		if (floatHeight == 64)
-			_floatAwayAction = JumpTo::create(0.8f, Vec2(posX + (_isFlipped ? 64 : -64), posY), 64, 1);
-		else if (floatHeight == 128)
-			_floatAwayAction = JumpTo::create(1.0f, Vec2(posX + (_isFlipped ? 128 : -128), posY), 64, 1);
-		else
-			_floatAwayAction = JumpTo::create(0.3f, Vec2(posX + (_isFlipped ? 8 : -8), posY), 16, 1);
-		else if (floatHeight == 99) // airborne: naik lurus ke atas, melayang, lalu jatuh
-			_floatAwayAction = JumpTo::create(1.4f, Vec2(posX, posY), 80, 1);
+	_floatAwayAction = JumpTo::create(0.8f, Vec2(posX + (_isFlipped ? 64 : -64), posY), 64, 1);
+else if (floatHeight == 128)
+	_floatAwayAction = JumpTo::create(1.0f, Vec2(posX + (_isFlipped ? 128 : -128), posY), 64, 1);
+else if (floatHeight == 99) // airborne: naik lurus ke atas, melayang, lalu jatuh
+	_floatAwayAction = JumpTo::create(1.4f, Vec2(posX, posY), 80, 1);
+else
+	_floatAwayAction = JumpTo::create(0.3f, Vec2(posX + (_isFlipped ? 8 : -8), posY), 16, 1);
 			
 		auto call = CallFunc::create(std::bind(&CharacterBase::knockDown, this));
 		_floatUPAction = newSequence(_floatAwayAction, call);
