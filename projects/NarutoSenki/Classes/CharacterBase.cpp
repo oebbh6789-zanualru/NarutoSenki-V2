@@ -1026,6 +1026,26 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 					auto call = CallFunc::create(std::bind(&CharacterBase::setDSound, this, keyValue));
 					list.pushBack(call);
 				}
+				else if (key == "setASound")
+				{
+					// Suara untuk semua karakter di dekat pemain (pemain dan bot), tanpa syarat harus mengenai lawan
+					if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+						SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
+					auto call = CallFunc::create([this, keyValue]() {
+						if (!UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+							return;
+						bool playable = isPlayer() ||
+										abs((getPosition() - getGameLayer()->currentPlayer->getPosition()).x) < winSize.width / 2;
+						if (!playable && getGameLayer()->controlChar)
+							playable = abs((getPosition() - getGameLayer()->controlChar->getPosition()).x) < winSize.width / 2;
+						if (playable)
+						{
+							SimpleAudioEngine::sharedEngine()->preloadEffect(keyValue.c_str());
+							SimpleAudioEngine::sharedEngine()->playEffect(keyValue.c_str());
+						}
+					});
+					list.pushBack(call);
+				}
 				else if (key == "setDelay")
 				{
 					float delayTime = dic->valueForKey(key)->intValue();
