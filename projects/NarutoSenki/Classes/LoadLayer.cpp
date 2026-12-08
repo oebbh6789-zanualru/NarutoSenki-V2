@@ -477,7 +477,7 @@ void LoadLayer::onLoadFinish(float dt)
 	// Beri waktu decode suara sebelum match dimulai. Suara dimuat Android secara asinkron
 	// (saat animasi karakter dibuat di atas), jadi tanpa jeda ini serangan pertama masih senyap.
 	// Ubah angkanya sesuai kebutuhan: makin banyak suara, makin besar angka yang diperlukan.
-	const float kSoundWarmupSeconds = 1.5f;
+	const float kSoundWarmupSeconds = 5.5f;
 
 	gameScene->retain(); // scene harus tetap hidup selama jeda
 	auto warmupDelay = DelayTime::create(kSoundWarmupSeconds);
