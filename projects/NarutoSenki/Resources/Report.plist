@@ -1160,6 +1160,40 @@
                 <key>textureRotated</key>
                 <false/>
             </dict>
+            <key>PainBR_rp.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{34,34}</string>
+                <key>spriteSourceSize</key>
+                <string>{34,34}</string>
+                <key>textureRect</key>
+                <string>{{105,305},{34,34}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
+            <key>PainBR_rpf.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{44,22}</string>
+                <key>spriteSourceSize</key>
+                <string>{44,22}</string>
+                <key>textureRect</key>
+                <string>{{61,206},{44,22}}</string>
+                <key>textureRotated</key>
+                <false/>
+            </dict>
             <key>Rampage_rpf.png</key>
             <dict>
                 <key>aliases</key>

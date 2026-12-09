@@ -497,6 +497,23 @@
                 <key>textureRotated</key>
                 <true/>
             </dict>
+            <key>PainBR_CutIn.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{231,195}</string>
+                <key>spriteSourceSize</key>
+                <string>{231,195}</string>
+                <key>textureRect</key>
+                <string>{{911,673},{231,195}}</string>
+                <key>textureRotated</key>
+                <true/>
+            </dict>
             <key>RikudoNaruto_CutIn.png</key>
             <dict>
                 <key>aliases</key>

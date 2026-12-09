@@ -548,6 +548,23 @@
                 <key>textureRotated</key>
                 <true/>
             </dict>
+            <key>PainBR_full.png</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0.5}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{234,228}</string>
+                <key>spriteSourceSize</key>
+                <string>{234,228}</string>
+                <key>textureRect</key>
+                <string>{{693,976},{234,228}}</string>
+                <key>textureRotated</key>
+                <true/>
+            </dict>
             <key>RikudoNaruto_full.png</key>
             <dict>
                 <key>aliases</key>
