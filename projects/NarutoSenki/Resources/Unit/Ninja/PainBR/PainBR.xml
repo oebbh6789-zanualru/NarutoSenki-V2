@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <animation>
+   
+    <action name="Idle">
+	 <data>
+	    <p type="attackType">PainBR</p>
+        <p type="attackValue">15000</p>
+        <p type="attackRangeX">34</p>
+        <p type="attackRangeY">83</p>
+        <p type="cd">234</p>
+      </data>
+      <frame>
+        <f>PainBR_Idle_01</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Idle_02</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Idle_03</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Idle_04</f>
+        <e type="setDelay">-2.5</e>
+      </frame>
+    </action>
+   
+    <action name="Walk">
+      <frame>
+        <f>PainBR_Walk_01</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_02</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_03</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_04</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_05</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_06</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_07</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+        <f>PainBR_Walk_08</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setMove">2</e> 
+      </frame>
+    </action>
+   
+    <action name="Hurt">
+      <frame>
+        <e type="setMove">32</e>
+        <f>PainBR_Hurt_01</f>
+        <f>PainBR_Hurt_02</f>
+        <e type="setASound">Audio/PainBR/PainBR_hurt.ogg</e>
+        
+      </frame>
+    </action>
+   
+   <action name="AirHurt">
+     <frame>
+         <f>PainBR_AirHurt_01</f>
+     </frame>
+   </action>
+   
+   <action name="KnockDown">
+      <frame>
+          <f>PainBR_KnockDown_01</f>
+          <e type="setDelay">10</e>
+          <f>PainBR_KnockDown_02</f>
+          <e type="setDelay">60</e>
+          <f>PainBR_KnockDown_03</f>
+          <f>PainBR_KnockDown_04</f>
+      </frame>
+    </action>
+   
+    <action name="Float">
+      <frame>
+          <f>PainBR_Float_01</f>
+          <e type="setDelay">10</e>
+          <f>PainBR_Float_02</f>
+          <e type="setDelay">10</e>
+          <f>PainBR_Float_03</f>
+      </frame>
+    </action>
+   
+    <action name="Dead">
+      <frame>
+          <f>PainBR_KnockDown_01</f>
+          <f>PainBR_KnockDown_02</f>
+          
+          <e type="setASound">Audio/PainBR/nagato_dead.ogg</e>
+      </frame>
+    </action>
+   
+    <action name="nAttack">
+      <data>
+	    <p type="attackType">nAttack</p>
+        <p type="attackValue">80</p>
+        <p type="attackRangeX">0</p>
+        <p type="attackRangeY">16</p>
+        <p type="cd">0</p>
+      </data>
+      <frame>
+        <f>PainBR_NAttack_01</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_02</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_03</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setASound">Audio/PainBR/combo1.ogg</e>
+        
+        
+        
+        <e type="setAttackBox">n_hit</e>
+        <e type="setMove">10</e>
+        <f>PainBR_NAttack_04</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_05</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">n_hit</e>
+        
+        <e type="setASound">Audio/PainBR/combo2.ogg</e>
+        <f>PainBR_NAttack_06</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_07</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_08</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_NAttack_09</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setSound">Audio/PainBR/nagato_combo.ogg</e>
+        <e type="setMove">15</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>PainBR_NAttack_10</f>
+        <e type="setDelay">-2.5</e>
+      </frame>
+    </action>
+
+   <action name="skill01">
+     <data>
+	   <p type="attackType">cAttack</p>
+       <p type="attackValue">200</p>
+       <p type="attackRangeX">20</p>
+       <p type="attackRangeY">35</p>
+       <p type="cd">7</p>
+     </data>
+     <frame>
+        <e type="setSound">Audio/PainBR/nagato_skill1.ogg</e>
+        <f>PainBR_Skill01_01</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Skill01_02</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setASound">Audio/PainBR/bansho.ogg</e>
+        
+        
+        
+        <e type="setAttackBox">ab_hit</e>
+        <f>PainBR_Skill01_03</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">ab_hit</e>
+        <f>PainBR_Skill01_04</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">ab_hit</e>
+        <f>PainBR_Skill01_05</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">ab_hit</e>
+        <f>PainBR_Skill01_06</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill01_07</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">air_hit</e>
+        <f>PainBR_Skill01_08</f>
+        <e type="setDelay">-2.5</e>
+     </frame>
+   </action>
+
+    <action name="skill02">
+        <data>
+		    <p type="attackType">aAttack</p>
+            <p type="attackValue">400</p>
+            <p type="attackRangeX">38</p>
+            <p type="attackRangeY">48</p>
+            <p type="cd">15</p>
+        </data>
+        <frame>
+            <e type="setSound">Audio/PainBR/nagato_skill2.ogg</e>        	
+            <f>PainBR_Skill02_01</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_02</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_03</f>
+            <e type="setDelay">-2.5</e>
+            
+            <e type="setASound">Audio/PainBR/slash.ogg</e>
+            <e type="setMove">90</e> 
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_04</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setMove">50</e> 
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_05</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setMove">10</e> 
+            <e type="setAttackBox">f_hit</e>
+            <f>PainBR_Skill02_06</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_07</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_08</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_09</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_10</f>
+            <e type="setDelay">-2.5</e>
+        </frame>
+    </action>
+
+    <action name="skill03">
+        <data>
+		    	<p type="attackType">aAttack</p>
+            <p type="attackValue">460</p>
+            <p type="attackRangeX">38</p>
+            <p type="attackRangeY">44</p>
+            <p type="cd">10</p>
+        </data>
+        <frame>
+        <e type="setSound">Audio/PainBR/nagato_skill3.ogg</e>
+        <f>PainBR_Skill03_01</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Skill03_02</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setASound">Audio/PainBR/shinra_3.ogg</e>
+        
+        
+        <e type="setAttackBox">o_hit</e>
+        <f>PainBR_Skill03_03</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill03_04</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill03_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">air_hit</e>
+        <f>PainBR_Skill03_06</f>
+        <e type="setDelay">-2.5</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill03_07</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Skill03_08</f>
+        <e type="setDelay">-2.5</e>
+        <f>PainBR_Skill03_09</f>
+        <e type="setDelay">-2.5</e>
+        </frame>
+    </action>
+
+   <action name="skill04">
+     <data>
+       <p type="attackType">oAttack</p>
+       <p type="attackValue">350</p>
+       <p type="attackRangeX">48</p>
+       <p type="attackRangeY">48</p>
+       <p type="cd">1</p>
+     </data>
+     <frame>
+     	<e type="setASound">Audio/PainBR/ougis.ogg</e>
+     	
+      
+      <e type="setSound">Audio/PainBR/nagato_skill4_1.ogg</e>
+      <f>PainBR_Skill04_01</f>
+      <e type="setDelay">-2.5</e>
+      <f>PainBR_Skill04_02</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <f>PainBR_Skill04_03</f>
+      <e type="setDelay">-2.5</e>
+      
+      <e type="setASound">Audio/PainBR/spin.ogg</e>
+      <e type="setAttackBox">o_hit</e>
+      <e type="setMove">10</e> 
+      <f>PainBR_Skill04_04</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_05</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_06</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_07</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_08</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_09</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_10</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_11</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_12</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setMove">10</e> 
+      <e type="setAttackBox">c_hit</e>
+      <f>PainBR_Skill04_13</f>
+      <e type="setDelay">-2.5</e>
+      <f>PainBR_Skill04_14</f>
+      <e type="setDelay">-2.5</e>
+      <e type="setSound">Audio/PainBR/nagato_skill4_2.ogg</e>        	
+            <f>PainBR_Skill02_01</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_02</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_03</f>
+            <e type="setDelay">-2.5</e>
+            
+            <e type="setASound">Audio/PainBR/slash.ogg</e>
+            <e type="setMove">100</e> 
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_04</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setMove">50</e> 
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_05</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setMove">10</e> 
+            <e type="setAttackBox">f_hit</e>
+            <f>PainBR_Skill02_06</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_07</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_08</f>
+            <e type="setDelay">-2.5</e>
+            <e type="setAttackBox">c_hit</e>
+            <f>PainBR_Skill02_09</f>
+            <e type="setDelay">-2.5</e>
+            <f>PainBR_Skill02_10</f>
+            <e type="setDelay">-2.5</e>
+     </frame>
+   </action>
+
+     <action name="skill05">
+      <data>
+       <p type="attackType">aAttack</p>
+       <p type="attackValue">450</p>
+       <p type="attackRangeX">48</p>
+       <p type="attackRangeY">48</p>
+       <p type="cd">1</p>
+     </data>
+     <frame>
+        <e type="setASound">Audio/PainBR/ougis.ogg</e>
+        
+        <f>PainBR_Skill05_01</f>
+        <f>PainBR_Skill05_02</f>
+        <f>PainBR_Skill05_03</f>
+        <e type="setCommand">findTarget</e>
+        <e type="setCommand">setTransport</e>
+        <f>PainBR_Skill05_04</f>
+        <f>PainBR_Skill05_05</f>
+        <e type="setASound">Audio/PainBR/brug.ogg</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>PainBR_Skill05_06</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_07</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_08</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_09</f>
+        <e type="setASound">Audio/PainBR/rinegan.ogg</e>
+        
+        <f>PainBR_Skill05_10</f>
+        <f>PainBR_Skill05_11</f>
+        <f>PainBR_Skill05_12</f>
+        <f>PainBR_Skill05_13</f>
+        <e type="setOugis">10</e>
+        <f>PainBR_Skill05_14</f>
+        <e type="setSound">Audio/PainBR/nagato_skill5_2.ogg</e>
+        <f>PainBR_Skill05_15</f>
+        <e type="setASound">Audio/PainBR/gratak.ogg</e>
+        <e type="setASound">Audio/PainBR/shinra_5.ogg</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_16</f>
+        <e type="setAttackBox">air_hit</e>
+        <f>PainBR_Skill05_17</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_18</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_19</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_20</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_21</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_22</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_23</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_24</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_25</f>
+        <e type="setAttackBox">c_hit</e>
+        <f>PainBR_Skill05_26</f>
+        <f>PainBR_Skill05_27</f>
+        <f>PainBR_Skill05_28</f>
+        <f>PainBR_Skill05_29</f>
+        <f>PainBR_Skill05_30</f>
+     </frame>
+    </action>
+    <action name="skill06">
+        <frame></frame>
+    </action>
+    <action name="skill07">
+        <frame></frame>
+    </action>
+    <action name="skill08">
+        <frame></frame>
+    </action>
+    <action name="skill09">
+        <frame></frame>
+    </action>
+    <action name="skill10">
+
+    </action>
+   
+   
+</animation>
