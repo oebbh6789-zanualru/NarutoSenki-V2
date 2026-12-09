@@ -1,6 +1,7 @@
 #include "KTools.h"
 #include "MyUtils/CMD5Checksum.h"
 #include "Utils/Cocos2dxHelper.hpp"
+#include "Utils/CrashReporter.hpp"
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #include "../../../cocos2dx/platform/android/jni/JniHelper.h"
 #endif
@@ -248,19 +249,44 @@ void KTools::prepareFileOGG(const string &listName, bool unload /* =false */)
 		return;
 	}
 
-	unsigned long nSize;
+	unsigned long nSize = 0;
 	const char *pXmlBuffer = (const char *)FileUtils::sharedFileUtils()->getFileData(md5Path.c_str(), "r", &nSize);
+	if (pXmlBuffer == nullptr || nSize == 0)
+	{
+		CrashReporter::warn("Audio/list.xml kosong atau tidak bisa dibaca");
+		return;
+	}
+
 	tinyxml2::XMLDocument doc;
-	doc.Parse(pXmlBuffer);
+	auto parseErr = doc.Parse(pXmlBuffer, nSize); // pakai panjang data
 	delete pXmlBuffer;
+	if (parseErr)
+	{
+		CrashReporter::warn(format("Audio/list.xml rusak: {}", tinyxml2::XMLDocument::ErrorIDToName(parseErr)));
+		return;
+	}
 
 	auto rootEle = doc.RootElement();
+	if (rootEle == nullptr)
+	{
+		CrashReporter::warn("Audio/list.xml tidak punya elemen utama");
+		return;
+	}
+
 	auto fileEle = rootEle->FirstChildElement();
 
 	while (fileEle)
 	{
-		auto pathSrc = fileEle->FirstAttribute()->Value();
+		auto attr = fileEle->FirstAttribute();
 		auto soundPath = fileEle->GetText();
+		if (attr == nullptr || soundPath == nullptr)
+		{
+			// baris tanpa atribut atau tanpa isi dilewati
+			fileEle = fileEle->NextSiblingElement();
+			continue;
+		}
+
+		auto pathSrc = attr->Value();
 		if (pathSrc == listName)
 		{
 			if (!unload)
