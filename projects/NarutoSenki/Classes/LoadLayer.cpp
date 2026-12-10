@@ -23,6 +23,15 @@ static void unloadPlist(const string &p)
 	if (!FileUtils::sharedFileUtils()->isFileExist(p.c_str()))
 		return;
 	removeSprites(p);
+		// Lepas tekstur pasangan plist ini dari cache (hanya milik plist ini)
+	if (p.size() > 6 && p.compare(p.size() - 6, 6, ".plist") == 0)
+	{
+		string base = p.substr(0, p.size() - 6);
+		CCTextureCache *tc = CCTextureCache::sharedTextureCache();
+		tc->removeTextureForKey((base + ".pvr.ccz").c_str());
+		tc->removeTextureForKey((base + ".astc").c_str());
+		tc->removeTextureForKey((base + ".png").c_str());
+	}
 }
 
 // Dipanggil oleh engine (CCTexture2D dan CCTexturePVR) saat memuat tekstur gagal
@@ -477,7 +486,7 @@ void LoadLayer::onLoadFinish(float dt)
 	// Beri waktu decode suara sebelum match dimulai. Suara dimuat Android secara asinkron
 	// (saat animasi karakter dibuat di atas), jadi tanpa jeda ini serangan pertama masih senyap.
 	// Ubah angkanya sesuai kebutuhan: makin banyak suara, makin besar angka yang diperlukan.
-	const float kSoundWarmupSeconds = 5.5f;
+	const float kSoundWarmupSeconds = 1.5f;
 
 	gameScene->retain(); // scene harus tetap hidup selama jeda
 	auto warmupDelay = DelayTime::create(kSoundWarmupSeconds);

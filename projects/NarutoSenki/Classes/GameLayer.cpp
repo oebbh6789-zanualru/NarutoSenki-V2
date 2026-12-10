@@ -10,6 +10,10 @@
 #include "Systems/BattleRuntimeSystem.hpp"
 #include "Systems/SpawnSystem.hpp"
 #include "Systems/SessionState.hpp"
+#include <vector>
+
+// Nama tekstur yang dimuat oleh peta (tiles) match ini, supaya bisa dilepas saat match selesai
+static std::vector<std::string> s_mapTextureKeys;
 
 GameLayer *_gLayer = nullptr;
 bool _isFullScreen = false;
@@ -211,8 +215,18 @@ void GameLayer::initTileMap()
 	}
 	mapId = random(mapCount) + 1;
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
-	addChild(currentMap, kMapOrder);
-}
+			CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
+		currentMap = TMXTiledMap::create(GetMapPath(mapId));
+		CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
+
+		s_mapTextureKeys.clear();
+		CCDictElement *texEl = nullptr;
+		CCDICT_FOREACH(texAfter, texEl)
+		{
+			// tekstur yang baru muncul setelah peta dibuat = milik peta ini
+			if (texBefore->objectForKey(texEl->getStrKey()) == nullptr)
+				s_mapTextureKeys.push_back(texEl->getStrKey());
+		}
 
 void GameLayer::initGard()
 {
@@ -825,6 +839,22 @@ void GameLayer::onLeft()
 
 	LoadLayer::unloadAllCharsIMG(_CharacterArray);
 	removeSprites(format("Unit/Tower/Tower{}.plist", mapId));
+		// Lepas tekstur peta, background, dan tower dari cache. Yang masih tampil tidak terganggu
+	// karena sprite dan peta memegang teksturnya sendiri.
+	{
+		CCTextureCache *tc = CCTextureCache::sharedTextureCache();
+		for (const auto &key : s_mapTextureKeys)
+			tc->removeTextureForKey(key.c_str());
+		s_mapTextureKeys.clear();
+
+		string bgKey = GetMapBgPath(mapId);
+		tc->removeTextureForKey(bgKey.c_str());
+
+		string towerBase = format("Unit/Tower/Tower{}", mapId);
+		tc->removeTextureForKey((towerBase + ".pvr.ccz").c_str());
+		tc->removeTextureForKey((towerBase + ".astc").c_str());
+		tc->removeTextureForKey((towerBase + ".png").c_str());
+	}
 
 	if (_isHardCoreGame)
 	{
