@@ -11,6 +11,7 @@
 #include "Systems/SpawnSystem.hpp"
 #include "Systems/SessionState.hpp"
 #include <vector>
+#include "Utils/CrashReporter.hpp"
 
 // Nama tekstur yang dimuat oleh peta (tiles) match ini, supaya bisa dilepas saat match selesai
 static std::vector<std::string> s_mapTextureKeys;
@@ -84,6 +85,7 @@ void SpawnSystem::initMatchUnits(GameLayer *layer) const
 {
 	if (!layer)
 		return;
+	CrashReporter::breadcrumb("match: mulai menyiapkan peta");
 	layer->initTileMap();
 	if (!layer->currentMap)
 		return;
@@ -215,11 +217,15 @@ void GameLayer::initTileMap()
 	}
 	mapId = random(mapCount) + 1;
 
+	CrashReporter::breadcrumb(("match: membaca daftar tekstur sebelum peta " + std::to_string(mapId)).c_str());
 	CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
+	CrashReporter::breadcrumb(("match: membuat peta " + std::to_string(mapId)).c_str());
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
+	CrashReporter::breadcrumb("match: peta selesai dibuat, membaca daftar tekstur");
 	CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
 
 	s_mapTextureKeys.clear();
+	CrashReporter::breadcrumb("match: mencatat tekstur peta");
 	CCDictElement *texEl = nullptr;
 	CCDICT_FOREACH(texAfter, texEl)
 	{
@@ -276,6 +282,7 @@ void GameLayer::initHeros()
 		return;
 	}
 
+	CrashReporter::breadcrumb("match: memasang karakter (initHeros)");
 	addSprites("UI/hpBar/hpBar.plist");
 
 	auto handler = getGameModeHandler();
@@ -346,6 +353,7 @@ void GameLayer::initHeros()
 	// initialized after at least one hero/player is created.
 	initTower();
 
+	CrashReporter::breadcrumb("match: semua karakter dan tower selesai");
 	schedule(schedule_selector(GameLayer::updateViewPoint), 0.00f);
 	scheduleOnce(schedule_selector(GameLayer::playGameOpeningAnimation), 0.5f);
 }
@@ -357,7 +365,9 @@ Hero *GameLayer::addHero(const HeroData &data, int charId)
 
 Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnPoint, int charId)
 {
+	CrashReporter::breadcrumb(("match: membuat karakter " + name).c_str());
 	auto hero = Provider::create(name, role, group);
+	CrashReporter::breadcrumb(("match: menyiapkan karakter " + name).c_str());
 	if (hero->isPlayer())
 	{
 		currentPlayer = hero;
@@ -380,6 +390,7 @@ Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnP
 	addChild(hero, -hero->getPositionY());
 	_CharacterArray.push_back(hero);
 
+	CrashReporter::breadcrumb(("match: karakter siap " + name).c_str());
 	getGameModeHandler()->onCharacterInit(hero);
 	return hero;
 }
@@ -456,6 +467,7 @@ void GameLayer::addFlog(float dt)
 
 void GameLayer::initTower()
 {
+	CrashReporter::breadcrumb("match: membuat tower (initTower)");
 	addSprites(format("Unit/Tower/Tower{}.plist", mapId));
 
 	TMXObjectGroup *metaGroup = currentMap->objectGroupNamed("meta");
@@ -518,6 +530,7 @@ void GameLayer::initTower()
 
 void GameLayer::initEffects()
 {
+	CrashReporter::breadcrumb("match: memuat efek (initEffects)");
 	addSprites("Effects/SkillEffect.plist");
 	skillEffectBatch = SpriteBatchNode::create("Effects/SkillEffect.png");
 	addChild(skillEffectBatch, kSkillEffectOrder);
