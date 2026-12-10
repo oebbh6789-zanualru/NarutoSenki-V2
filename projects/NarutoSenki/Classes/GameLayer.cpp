@@ -214,19 +214,20 @@ void GameLayer::initTileMap()
 		return;
 	}
 	mapId = random(mapCount) + 1;
-	currentMap = TMXTiledMap::create(GetMapPath(mapId));
-			CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
-		currentMap = TMXTiledMap::create(GetMapPath(mapId));
-		CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
 
-		s_mapTextureKeys.clear();
-		CCDictElement *texEl = nullptr;
-		CCDICT_FOREACH(texAfter, texEl)
-		{
-			// tekstur yang baru muncul setelah peta dibuat = milik peta ini
-			if (texBefore->objectForKey(texEl->getStrKey()) == nullptr)
-				s_mapTextureKeys.push_back(texEl->getStrKey());
-		}
+	CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
+	currentMap = TMXTiledMap::create(GetMapPath(mapId));
+	CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
+
+	s_mapTextureKeys.clear();
+	CCDictElement *texEl = nullptr;
+	CCDICT_FOREACH(texAfter, texEl)
+	{
+		// tekstur yang baru muncul setelah peta dibuat = milik peta ini
+		if (texBefore->objectForKey(texEl->getStrKey()) == nullptr)
+			s_mapTextureKeys.push_back(texEl->getStrKey());
+	}
+}
 
 void GameLayer::initGard()
 {
