@@ -32,11 +32,13 @@ void BattleRuntimeSystem::onGameStart(GameLayer *layer, bool skipInitFlogs, floa
 	if (!skipInitFlogs)
 	{
 		layer->schedule(schedule_selector(GameLayer::addFlog), flogSpawnDuration);
+		CrashReporter::breadcrumb("match: membuat flog (initFlogs)");
 		layer->initFlogs();
 		layer->addFlog(0);
 	}
 
 	layer->setKeyEventHandler();
+	CrashReporter::breadcrumb("match: menyalakan AI karakter");
 	for (auto hero : layer->_CharacterArray)
 	{
 		hero->setWalkSpeed(hero->_originSpeed);
@@ -65,6 +67,13 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 {
 	if (!layer || !layer->currentPlayer)
 		return;
+
+	static bool s_firstViewPoint = true;
+	if (s_firstViewPoint)
+	{
+		s_firstViewPoint = false;
+		CrashReporter::breadcrumb("match: frame pertama updateViewPoint");
+	}
 
 	Vec2 playerPoint;
 	if (layer->ougisChar)
@@ -397,17 +406,21 @@ Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnP
 
 void GameLayer::playGameOpeningAnimation(float dt)
 {
+	CrashReporter::breadcrumb("match: memulai animasi pembuka (HUD)");
 	getHudLayer()->playGameOpeningAnimation();
 
 	setRand();
 	auto path = random(2) == 0 ? "Audio/Menu/battle_start1.ogg" : "Audio/Menu/battle_start.ogg";
+	CrashReporter::breadcrumb((string("match: memutar suara pembuka ") + path).c_str());
 	SimpleAudioEngine::sharedEngine()->playEffect(path);
+	CrashReporter::breadcrumb("match: suara pembuka selesai diputar");
 
 	scheduleOnce(schedule_selector(GameLayer::onGameStart), 0.75f);
 }
 
 void GameLayer::onGameStart(float dt)
 {
+	CrashReporter::breadcrumb("match: onGameStart dimulai");
 	auto handler = getGameModeHandler();
 	_battleRuntimeSystem->onGameStart(this, handler->skipInitFlogs, handler->flogSpawnDuration);
 
