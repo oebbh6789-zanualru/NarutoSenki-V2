@@ -230,11 +230,11 @@ void GameLayer::initTileMap()
 	CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
 	CrashReporter::breadcrumb(("match: membuat peta " + std::to_string(mapId)).c_str());
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
+	addChild(currentMap, kMapOrder);
 	CrashReporter::breadcrumb("match: peta selesai dibuat, membaca daftar tekstur");
 	CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
 
 	s_mapTextureKeys.clear();
-	CrashReporter::breadcrumb("match: mencatat tekstur peta");
 	CCDictElement *texEl = nullptr;
 	CCDICT_FOREACH(texAfter, texEl)
 	{
