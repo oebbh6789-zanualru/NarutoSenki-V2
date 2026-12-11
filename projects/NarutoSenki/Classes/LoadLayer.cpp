@@ -24,7 +24,7 @@ static void unloadPlist(const string &p)
 		return;
 	removeSprites(p);
 		// Lepas tekstur pasangan plist ini dari cache (hanya milik plist ini)
-//	if (p.size() > 6 && p.compare(p.size() - 6, 6, ".plist") == 0)
+	if (p.size() > 6 && p.compare(p.size() - 6, 6, ".plist") == 0)
 	{
 		string base = p.substr(0, p.size() - 6);
 		CCTextureCache *tc = CCTextureCache::sharedTextureCache();
