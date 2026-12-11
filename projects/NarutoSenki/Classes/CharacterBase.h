@@ -27,6 +27,23 @@ class Hero;
 
 class CharacterBase : public Sprite
 {
+public:
+	// Skill 3 phase
+	int _phase;      // phase yang sedang keluar (1-3)
+	float _phaseTime; // batas waktu tekan (detik)
+	// [skill 1-3][0 = phase 2, 1 = phase 3]
+	FiniteTimeAction *_phaseAction[3][2];
+	string _phaseType[3][2];
+	uint32_t _phaseValue[3][2];
+	int _phaseRangeX[3][2];
+	int _phaseRangeY[3][2];
+	int phaseIndex(int type) { return type == SKILL1 ? 0 : (type == SKILL2 ? 1 : (type == SKILL3 ? 2 : -1)); }
+	bool hasPhase(int type)
+	{
+		int s = phaseIndex(type);
+		return s >= 0 && _phaseAction[s][0] && _phaseAction[s][1];
+	}
+
 friend class CommandSystem;
 
 using ActionMap = Map<ActionFlag, FiniteTimeAction *>;
