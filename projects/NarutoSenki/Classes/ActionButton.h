@@ -22,6 +22,12 @@ public:
 
 	bool _isColdChanged;
 
+	// Skill 3 phase
+	int _phaseCount;
+	float _phaseWait;
+	bool _inClick;
+	void updatePhase(float dt);
+
 	bool init(const string &szImage);
 	bool isCanClick();
 	CCRect getRect();

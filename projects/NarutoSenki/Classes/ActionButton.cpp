@@ -13,6 +13,9 @@ ActionButton::ActionButton()
 	_isMarkVisable = true;
 	_isLock = false;
 	_isColdChanged = false;
+	_phaseCount = 0;
+	_phaseWait = 0;
+	_inClick = false;
 	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
@@ -80,8 +83,40 @@ void ActionButton::ccTouchEnded(Touch *touch, Event *event)
 
 void ActionButton::click()
 {
+	// cegah click() terpanggil dua kali dari attack()
+	if (_inClick)
+		return;
+
 	if (_delegate && isCanClick())
 	{
+		auto player = getGameLayer()->currentPlayer;
+		bool isPhase = !_isDoubleSkill && player && player->hasPhase(_abType);
+
+		if (isPhase)
+		{
+			if (_delegate->_isAllButtonLocked)
+				return;
+
+			unschedule(schedule_selector(ActionButton::updatePhase));
+			_phaseWait = 0;
+			player->_phase = ++_phaseCount;
+
+			if (_phaseCount >= 3)
+			{
+				_phaseCount = 0;
+				beganAnimation(); // cooldown setelah phase 3
+			}
+			else
+			{
+				schedule(schedule_selector(ActionButton::updatePhase), 0.1f);
+			}
+
+			_inClick = true;
+			_delegate->attackButtonClick(_abType);
+			_inClick = false;
+			return;
+		}
+
 		if (!_isDoubleSkill)
 		{
 			beganAnimation();
@@ -98,6 +133,22 @@ void ActionButton::click()
 				_delegate->attackButtonClick(_abType);
 			}
 		}
+	}
+}
+
+void ActionButton::updatePhase(float dt)
+{
+	// waktu tunggu hanya dihitung setelah animasi skill selesai
+	if (_delegate->ougisLayer || !_delegate->getSkillFinish())
+		return;
+
+	_phaseWait += dt;
+	auto player = getGameLayer()->currentPlayer;
+	if (_phaseWait >= (player ? player->_phaseTime : 2.0f))
+	{
+		unschedule(schedule_selector(ActionButton::updatePhase));
+		_phaseCount = 0;
+		beganAnimation(); // telat menekan: cooldown
 	}
 }
 
@@ -531,6 +582,9 @@ void ActionButton::updateProgressMark()
 
 void ActionButton::reset()
 {
+	unschedule(schedule_selector(ActionButton::updatePhase));
+	_phaseCount = 0;
+
 	clearClick();
 
 	if (!_isLock && markSprite)
