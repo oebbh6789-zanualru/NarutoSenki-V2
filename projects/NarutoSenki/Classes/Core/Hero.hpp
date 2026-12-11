@@ -37,6 +37,11 @@ public:
 		CC_SAFE_RELEASE(skill3Array);
 		CC_SAFE_RELEASE(skill4Array);
 		CC_SAFE_RELEASE(skill5Array);
+		for (int i = 0; i < 3; ++i)
+		{
+			CC_SAFE_RELEASE(_phaseAction[i][0]);
+			CC_SAFE_RELEASE(_phaseAction[i][1]);
+		}
 	}
 
 	bool init()
@@ -91,6 +96,16 @@ public:
 		int tmpCombatPoint;
 
 		readData(tmpData, unitName, maxHP, tmpWidth, tmpHeight, tmpSpeed, tmpCombatPoint);
+
+		// batas waktu tekan dari <data> milik Idle
+		_phaseTime = 2.0f;
+		for (uint32_t i = 0; i < tmpData->count(); ++i)
+		{
+			auto dict = (CCDictionary *)(tmpData->objectAtIndex(i));
+			int time = dict->valueForKey("phaseTime")->intValue();
+			if (time > 0)
+				_phaseTime = time;
+		}
 
 		if (getName().empty()) // Set hp when character is not awaken
 		{
@@ -278,6 +293,44 @@ public:
 		}
 
 		initAction();
+
+		// action phase 2 dan 3, ditandai <p type="skill"> dan <p type="phase">
+		for (int i = 0; i < 3; ++i)
+		{
+			CC_SAFE_RELEASE_NULL(_phaseAction[i][0]);
+			CC_SAFE_RELEASE_NULL(_phaseAction[i][1]);
+		}
+		for (uint32_t i = 13; i < animationArray->count(); ++i)
+		{
+			auto action = (CCArray *)(animationArray->objectAtIndex(i));
+			auto data = (CCArray *)(action->objectAtIndex(0));
+
+			int skill = 0;
+			int phase = 0;
+			for (uint32_t j = 0; j < data->count(); ++j)
+			{
+				auto dict = (CCDictionary *)(data->objectAtIndex(j));
+				int value = dict->valueForKey("skill")->intValue();
+				if (value > 0)
+					skill = value;
+				value = dict->valueForKey("phase")->intValue();
+				if (value > 0)
+					phase = value;
+			}
+			if (skill < 1 || skill > 3 || phase < 2 || phase > 3)
+				continue;
+
+			int s = skill - 1;
+			int p = phase - 2;
+			uint32_t cd;
+			int point;
+			readData(data, _phaseType[s][p], _phaseValue[s][p], _phaseRangeX[s][p], _phaseRangeY[s][p], cd, point);
+
+			CC_SAFE_RELEASE_NULL(_phaseAction[s][p]);
+			_phaseAction[s][p] = createAnimation((CCArray *)(action->objectAtIndex(1)), 10, false, true);
+			CC_SAFE_RETAIN(_phaseAction[s][p]);
+		}
+
 		CCNotificationCenter::sharedNotificationCenter()->addObserver(this, callfuncO_selector(CharacterBase::acceptAttack), "acceptAttack", nullptr);
 	}
 
