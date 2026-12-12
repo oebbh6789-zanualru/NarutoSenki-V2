@@ -461,6 +461,7 @@
         <frame>
             <e type="setSound">Audio/PainBR/nagato_skill2.ogg</e>        	
             <f>PainBR_Skill02_01</f>
+            <e type="setSteer">60</e>
             <e type="setDelay">-2.5</e>
             <f>PainBR_Skill02_02</f>
             <e type="setDelay">-2.5</e>
@@ -507,6 +508,7 @@
         <frame>
         <e type="setSound">Audio/PainBR/nagato_skill3.ogg</e>
         <f>PainBR_Skill03_01</f>
+        <e type="setSteer">60</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill03_02</f>
         <e type="setDelay">-2.5</e>
@@ -548,6 +550,7 @@
         <frame>
         <e type="setSound">Audio/PainBR/nagato_skill3.ogg</e>
         <f>PainBR_Skill03_01</f>
+        <e type="setSteer">60</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill03_02</f>
         <e type="setDelay">-2.5</e>
@@ -589,6 +592,7 @@
      <frame>
         <e type="setSound">Audio/PainBR/nagato_skill1.ogg</e>
         <f>PainBR_Skill01_01</f>
+        <e type="setSteer">60</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill01_02</f>
         <e type="setDelay">-2.5</e>
@@ -630,6 +634,7 @@
      <frame>
         <e type="setSound">Audio/PainBR/nagato_skill1.ogg</e>
         <f>PainBR_Skill01_01</f>
+        <e type="setSteer">60</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill01_02</f>
         <e type="setDelay">-2.5</e>
@@ -671,6 +676,7 @@
         <frame>
             <e type="setSound">Audio/PainBR/nagato_skill2.ogg</e>        	
             <f>PainBR_Skill02_01</f>
+            <e type="setSteer">60</e>
             <e type="setDelay">-2.5</e>
             <f>PainBR_Skill02_02</f>
             <e type="setDelay">-2.5</e>
