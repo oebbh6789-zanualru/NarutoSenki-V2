@@ -106,7 +106,16 @@ public:
 			if (time > 0)
 				_phaseTime = time;
 		}
-
+		// defense dari <data> milik Idle
+		_defense = 0;
+		for (uint32_t i = 0; i < tmpData->count(); ++i)
+		{
+			auto dict = (CCDictionary *)(tmpData->objectAtIndex(i));
+			int value = dict->valueForKey("defense")->intValue();
+			if (value > 0)
+				_defense = value;
+		}
+		
 		if (getName().empty()) // Set hp when character is not awaken
 		{
 			setMaxHPValue(maxHP, false);
