@@ -2194,7 +2194,7 @@ void CharacterBase::setControl(const string &value)
 
 void CharacterBase::applyJoyFlip()
 {
-	if (!_isFlipUnlocked || !isPlayer() || _state != State::SATTACK)
+	if (!_isFlipUnlocked || !isPlayer() || (_state != State::SATTACK && _state != State::NATTACK))
 		return;
 
 	if (_joyX > 0.3f || _joyX < -0.3f)
@@ -3909,6 +3909,7 @@ void CharacterBase::nAttack()
 			{
 				stopAllActions();
 			}
+			_isFlipUnlocked = false;
 			_state = State::NATTACK;
 			runAction(_nAttackAction);
 		}
