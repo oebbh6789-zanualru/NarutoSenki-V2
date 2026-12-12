@@ -33,6 +33,9 @@ public:
 	float _phaseTime; // batas waktu tekan (detik)
 	float _joyX;      // arah analog kiri/kanan (diisi GameLayer)
 	void setSteer(int moveLength);
+	bool _isFlipUnlocked; // joystick boleh membalik arah saat skill
+	void setControl(const string &value);
+	void applyJoyFlip();
 	// [skill 1-3][0 = phase 2, 1 = phase 3]
 	FiniteTimeAction *_phaseAction[3][2];
 	string _phaseType[3][2];

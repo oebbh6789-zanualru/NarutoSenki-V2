@@ -67,6 +67,7 @@ CharacterBase::CharacterBase()
 	_isCanSkill1 = true;
 	_phaseTime = 2.0f;
 	_joyX = 0;
+	_isFlipUnlocked = false;
 	for (int i = 0; i < 3; ++i)
 		_phaseAction[i][0] = _phaseAction[i][1] = nullptr;
 	_phase = 0;
@@ -1082,6 +1083,11 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					int moveLength = dic->valueForKey(key)->intValue();
 					auto call = CallFunc::create(std::bind(&CharacterBase::setMove, this, moveLength));
+					list.pushBack(call);
+				}
+				else if (key == "setControl")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setControl, this, keyValue));
 					list.pushBack(call);
 				}
 				else if (key == "setSteer")
@@ -2172,6 +2178,32 @@ void CharacterBase::setMove(int moveLength)
 		{
 			mv = MoveBy::create(0.1f, Vec2(_isFlipped ? -moveLength : moveLength, 0));
 			runAction(mv);
+		}
+	}
+}
+
+void CharacterBase::setControl(const string &value)
+{
+	if (!isPlayer())
+		return;
+
+	_isFlipUnlocked = (value == "unlock");
+	if (_isFlipUnlocked)
+		applyJoyFlip(); // langsung ikuti arah analog yang sedang ditahan
+}
+
+void CharacterBase::applyJoyFlip()
+{
+	if (!_isFlipUnlocked || !isPlayer() || _state != State::SATTACK)
+		return;
+
+	if (_joyX > 0.3f || _joyX < -0.3f)
+	{
+		_isFlipped = _joyX < 0;
+		setFlipX(_isFlipped);
+		if (_healBuffEffect)
+		{
+			_healBuffEffect->setFlipX(_isFlipped);
 		}
 	}
 }
@@ -3906,6 +3938,8 @@ void CharacterBase::sAttack(ABType type)
 		}
 
 		stopAllActions();
+
+		_isFlipUnlocked = false;
 
 		if (isPlayer() && hasPhase(type) && _phase > 0)
 		{

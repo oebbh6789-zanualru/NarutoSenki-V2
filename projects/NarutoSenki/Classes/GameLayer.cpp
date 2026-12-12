@@ -680,6 +680,7 @@ void GameLayer::JoyStickRelease()
 void GameLayer::JoyStickUpdate(Vec2 direction)
 {
 	currentPlayer->_joyX = direction.x;
+	currentPlayer->applyJoyFlip();
 
 	if (!ougisChar)
 	{
