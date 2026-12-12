@@ -9,6 +9,7 @@
         <p type="attackRangeY">83</p>
         <p type="cd">234</p>
         <p type="phaseTime">2</p>
+        <p type="defense">69</p>
       </data>
       <frame>
         <f>PainBR_Idle_01</f>
