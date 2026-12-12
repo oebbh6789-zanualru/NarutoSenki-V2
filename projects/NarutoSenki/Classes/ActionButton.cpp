@@ -16,6 +16,7 @@ ActionButton::ActionButton()
 	_phaseCount = 0;
 	_phaseWait = 0;
 	_inClick = false;
+	_phaseBuffered = false;
 	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
@@ -87,6 +88,17 @@ void ActionButton::click()
 	if (_inClick)
 		return;
 
+	// tekan saat animasi phase masih jalan: simpan, jalan otomatis begitu selesai
+	if (_delegate && _phaseCount > 0 && !_delegate->getSkillFinish())
+	{
+		auto p = getGameLayer()->currentPlayer;
+		if (p && p->hasPhase(_abType))
+		{
+			_phaseBuffered = true;
+			return;
+		}
+	}
+
 	if (_delegate && isCanClick())
 	{
 		auto player = getGameLayer()->currentPlayer;
@@ -108,7 +120,7 @@ void ActionButton::click()
 			}
 			else
 			{
-				schedule(schedule_selector(ActionButton::updatePhase), 0.1f);
+				schedule(schedule_selector(ActionButton::updatePhase));
 			}
 
 			_inClick = true;
@@ -141,6 +153,13 @@ void ActionButton::updatePhase(float dt)
 	// waktu tunggu hanya dihitung setelah animasi skill selesai
 	if (_delegate->ougisLayer || !_delegate->getSkillFinish())
 		return;
+
+	if (_phaseBuffered)
+	{
+		_phaseBuffered = false;
+		click();
+		return;
+	}
 
 	_phaseWait += dt;
 	auto player = getGameLayer()->currentPlayer;
@@ -584,6 +603,7 @@ void ActionButton::reset()
 {
 	unschedule(schedule_selector(ActionButton::updatePhase));
 	_phaseCount = 0;
+	_phaseBuffered = false;
 
 	clearClick();
 

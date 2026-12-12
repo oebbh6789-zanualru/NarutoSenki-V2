@@ -26,6 +26,7 @@ public:
 	int _phaseCount;
 	float _phaseWait;
 	bool _inClick;
+	bool _phaseBuffered;
 	void updatePhase(float dt);
 
 	bool init(const string &szImage);
