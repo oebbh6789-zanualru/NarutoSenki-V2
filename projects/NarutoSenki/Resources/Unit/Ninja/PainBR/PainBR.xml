@@ -9,7 +9,7 @@
         <p type="attackRangeY">83</p>
         <p type="cd">234</p>
         <p type="phaseTime">2</p>
-        <p type="defense">69</p>
+        <p type="defense">999</p>
       </data>
       <frame>
         <f>PainBR_Idle_01</f>
@@ -109,8 +109,10 @@
       <frame>
         <f>PainBR_NAttack_01</f>
         <e type="setDelay">-2.5</e>
+        <e type="setControl">lock</e>
         <f>PainBR_NAttack_02</f>
         <e type="setDelay">-2.5</e>
+        <e type="setControl">unlock</e>
         <f>PainBR_NAttack_03</f>
         <e type="setDelay">-2.5</e>
         <e type="setASound">Audio/PainBR/combo1.ogg</e>
@@ -121,18 +123,23 @@
         <e type="setMove">10</e>
         <f>PainBR_NAttack_04</f>
         <e type="setDelay">-2.5</e>
+        <e type="setControl">lock</e>
         <f>PainBR_NAttack_05</f>
         <e type="setDelay">-2.5</e>
+        <e type="setControl">unlock</e>
         <e type="setAttackBox">n_hit</e>
         
         <e type="setASound">Audio/PainBR/combo2.ogg</e>
         <f>PainBR_NAttack_06</f>
+        <e type="setControl">lock</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_NAttack_07</f>
+        <e type="setControl">unlock</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_NAttack_08</f>
         <e type="setDelay">-2.5</e>
         <f>PainBR_NAttack_09</f>
+        <e type="setControl">lock</e>
         <e type="setDelay">-2.5</e>
         <e type="setSound">Audio/PainBR/nagato_combo.ogg</e>
         <e type="setMove">15</e>
@@ -153,6 +160,7 @@
      <frame>
         <e type="setSound">Audio/PainBR/nagato_skill1.ogg</e>
         <f>PainBR_Skill01_01</f>
+        <e type="setControl">unlock</e>
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill01_02</f>
         <e type="setDelay">-2.5</e>
@@ -192,11 +200,14 @@
         <frame>
             <e type="setSound">Audio/PainBR/nagato_skill2.ogg</e>        	
             <f>PainBR_Skill02_01</f>
+            <e type="setControl">lock</e>
             <e type="setDelay">-2.5</e>
             <f>PainBR_Skill02_02</f>
+            <e type="setControl">unlock</e>
             <e type="setDelay">-2.5</e>
             <f>PainBR_Skill02_03</f>
             <e type="setDelay">-2.5</e>
+            <e type="setControl">unlock</e>
             
             <e type="setASound">Audio/PainBR/slash.ogg</e>
             <e type="setMove">90</e> 
@@ -222,6 +233,7 @@
             <e type="setDelay">-2.5</e>
             <f>PainBR_Skill02_10</f>
             <e type="setDelay">-2.5</e>
+            
         </frame>
     </action>
 
@@ -239,6 +251,7 @@
         <e type="setDelay">-2.5</e>
         <f>PainBR_Skill03_02</f>
         <e type="setDelay">-2.5</e>
+        <e type="setControl">unlock</e>
         <e type="setASound">Audio/PainBR/shinra_3.ogg</e>
         
         
