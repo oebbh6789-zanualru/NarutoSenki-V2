@@ -31,6 +31,8 @@ public:
 	// Skill 3 phase
 	int _phase;      // phase yang sedang keluar (1-3)
 	float _phaseTime; // batas waktu tekan (detik)
+	float _joyX;      // arah analog kiri/kanan (diisi GameLayer)
+	void setSteer(int moveLength);
 	// [skill 1-3][0 = phase 2, 1 = phase 3]
 	FiniteTimeAction *_phaseAction[3][2];
 	string _phaseType[3][2];

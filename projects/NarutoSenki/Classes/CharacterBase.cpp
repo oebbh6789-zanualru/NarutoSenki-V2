@@ -66,6 +66,7 @@ CharacterBase::CharacterBase()
 
 	_isCanSkill1 = true;
 	_phaseTime = 2.0f;
+	_joyX = 0;
 	for (int i = 0; i < 3; ++i)
 		_phaseAction[i][0] = _phaseAction[i][1] = nullptr;
 	_phase = 0;
@@ -1081,6 +1082,12 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					int moveLength = dic->valueForKey(key)->intValue();
 					auto call = CallFunc::create(std::bind(&CharacterBase::setMove, this, moveLength));
+					list.pushBack(call);
+				}
+				else if (key == "setSteer")
+				{
+					int moveLength = dic->valueForKey(key)->intValue();
+					auto call = CallFunc::create(std::bind(&CharacterBase::setSteer, this, moveLength));
 					list.pushBack(call);
 				}
 				else if (key == "setSkillEffect")
@@ -2167,6 +2174,25 @@ void CharacterBase::setMove(int moveLength)
 			runAction(mv);
 		}
 	}
+}
+
+void CharacterBase::setSteer(int moveLength)
+{
+	// geser kiri/kanan mengikuti analog, arah hadap tidak berubah
+	if (!isPlayer() || getKnockLength() || _state == State::HURT)
+		return;
+
+	int dir = _joyX > 0.3f ? 1 : (_joyX < -0.3f ? -1 : 0);
+	if (dir == 0)
+		return;
+
+	float x = getPositionX();
+	float tile = getGameLayer()->currentMap->getTileSize().width;
+	float mapWidth = (getGameLayer()->currentMap->getMapSize().width - 1) * tile;
+	if ((dir < 0 && x <= tile) || (dir > 0 && x >= mapWidth))
+		return;
+
+	runAction(MoveBy::create(0.1f, Vec2(dir * moveLength, 0)));
 }
 
 void CharacterBase::setJump(bool jumpDirection)

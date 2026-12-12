@@ -10,11 +10,6 @@
 #include "Systems/BattleRuntimeSystem.hpp"
 #include "Systems/SpawnSystem.hpp"
 #include "Systems/SessionState.hpp"
-#include <vector>
-#include "Utils/CrashReporter.hpp"
-
-// Nama tekstur yang dimuat oleh peta (tiles) match ini, supaya bisa dilepas saat match selesai
-static std::vector<std::string> s_mapTextureKeys;
 
 GameLayer *_gLayer = nullptr;
 bool _isFullScreen = false;
@@ -32,13 +27,11 @@ void BattleRuntimeSystem::onGameStart(GameLayer *layer, bool skipInitFlogs, floa
 	if (!skipInitFlogs)
 	{
 		layer->schedule(schedule_selector(GameLayer::addFlog), flogSpawnDuration);
-		CrashReporter::breadcrumb("match: membuat flog (initFlogs)");
 		layer->initFlogs();
 		layer->addFlog(0);
 	}
 
 	layer->setKeyEventHandler();
-	CrashReporter::breadcrumb("match: menyalakan AI karakter");
 	for (auto hero : layer->_CharacterArray)
 	{
 		hero->setWalkSpeed(hero->_originSpeed);
@@ -68,13 +61,6 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 	if (!layer || !layer->currentPlayer)
 		return;
 
-	static bool s_firstViewPoint = true;
-	if (s_firstViewPoint)
-	{
-		s_firstViewPoint = false;
-		CrashReporter::breadcrumb("match: frame pertama updateViewPoint");
-	}
-
 	Vec2 playerPoint;
 	if (layer->ougisChar)
 		playerPoint = layer->ougisChar->getPosition();
@@ -94,7 +80,6 @@ void SpawnSystem::initMatchUnits(GameLayer *layer) const
 {
 	if (!layer)
 		return;
-	CrashReporter::breadcrumb("match: mulai menyiapkan peta");
 	layer->initTileMap();
 	if (!layer->currentMap)
 		return;
@@ -225,23 +210,8 @@ void GameLayer::initTileMap()
 		return;
 	}
 	mapId = random(mapCount) + 1;
-
-	CrashReporter::breadcrumb(("match: membaca daftar tekstur sebelum peta " + std::to_string(mapId)).c_str());
-	CCDictionary *texBefore = CCTextureCache::sharedTextureCache()->snapshotTextures();
-	CrashReporter::breadcrumb(("match: membuat peta " + std::to_string(mapId)).c_str());
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
 	addChild(currentMap, kMapOrder);
-	CrashReporter::breadcrumb("match: peta selesai dibuat, membaca daftar tekstur");
-	CCDictionary *texAfter = CCTextureCache::sharedTextureCache()->snapshotTextures();
-
-	s_mapTextureKeys.clear();
-	CCDictElement *texEl = nullptr;
-	CCDICT_FOREACH(texAfter, texEl)
-	{
-		// tekstur yang baru muncul setelah peta dibuat = milik peta ini
-		if (texBefore->objectForKey(texEl->getStrKey()) == nullptr)
-			s_mapTextureKeys.push_back(texEl->getStrKey());
-	}
 }
 
 void GameLayer::initGard()
@@ -291,7 +261,6 @@ void GameLayer::initHeros()
 		return;
 	}
 
-	CrashReporter::breadcrumb("match: memasang karakter (initHeros)");
 	addSprites("UI/hpBar/hpBar.plist");
 
 	auto handler = getGameModeHandler();
@@ -362,7 +331,6 @@ void GameLayer::initHeros()
 	// initialized after at least one hero/player is created.
 	initTower();
 
-	CrashReporter::breadcrumb("match: semua karakter dan tower selesai");
 	schedule(schedule_selector(GameLayer::updateViewPoint), 0.00f);
 	scheduleOnce(schedule_selector(GameLayer::playGameOpeningAnimation), 0.5f);
 }
@@ -374,9 +342,7 @@ Hero *GameLayer::addHero(const HeroData &data, int charId)
 
 Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnPoint, int charId)
 {
-	CrashReporter::breadcrumb(("match: membuat karakter " + name).c_str());
 	auto hero = Provider::create(name, role, group);
-	CrashReporter::breadcrumb(("match: menyiapkan karakter " + name).c_str());
 	if (hero->isPlayer())
 	{
 		currentPlayer = hero;
@@ -399,28 +365,23 @@ Hero *GameLayer::addHero(const string &name, Role role, Group group, Vec2 spawnP
 	addChild(hero, -hero->getPositionY());
 	_CharacterArray.push_back(hero);
 
-	CrashReporter::breadcrumb(("match: karakter siap " + name).c_str());
 	getGameModeHandler()->onCharacterInit(hero);
 	return hero;
 }
 
 void GameLayer::playGameOpeningAnimation(float dt)
 {
-	CrashReporter::breadcrumb("match: memulai animasi pembuka (HUD)");
 	getHudLayer()->playGameOpeningAnimation();
 
 	setRand();
 	auto path = random(2) == 0 ? "Audio/Menu/battle_start1.ogg" : "Audio/Menu/battle_start.ogg";
-	CrashReporter::breadcrumb((string("match: memutar suara pembuka ") + path).c_str());
 	SimpleAudioEngine::sharedEngine()->playEffect(path);
-	CrashReporter::breadcrumb("match: suara pembuka selesai diputar");
 
 	scheduleOnce(schedule_selector(GameLayer::onGameStart), 0.75f);
 }
 
 void GameLayer::onGameStart(float dt)
 {
-	CrashReporter::breadcrumb("match: onGameStart dimulai");
 	auto handler = getGameModeHandler();
 	_battleRuntimeSystem->onGameStart(this, handler->skipInitFlogs, handler->flogSpawnDuration);
 
@@ -480,7 +441,6 @@ void GameLayer::addFlog(float dt)
 
 void GameLayer::initTower()
 {
-	CrashReporter::breadcrumb("match: membuat tower (initTower)");
 	addSprites(format("Unit/Tower/Tower{}.plist", mapId));
 
 	TMXObjectGroup *metaGroup = currentMap->objectGroupNamed("meta");
@@ -543,7 +503,6 @@ void GameLayer::initTower()
 
 void GameLayer::initEffects()
 {
-	CrashReporter::breadcrumb("match: memuat efek (initEffects)");
 	addSprites("Effects/SkillEffect.plist");
 	skillEffectBatch = SpriteBatchNode::create("Effects/SkillEffect.png");
 	addChild(skillEffectBatch, kSkillEffectOrder);
@@ -710,6 +669,8 @@ void GameLayer::clearDoubleClick()
 
 void GameLayer::JoyStickRelease()
 {
+	currentPlayer->_joyX = 0;
+
 	if (currentPlayer->getState() == State::WALK)
 	{
 		currentPlayer->idle();
@@ -718,6 +679,8 @@ void GameLayer::JoyStickRelease()
 
 void GameLayer::JoyStickUpdate(Vec2 direction)
 {
+	currentPlayer->_joyX = direction.x;
+
 	if (!ougisChar)
 	{
 		// CCLOG("x:%f,y:%f",direction.x,direction.y);
@@ -866,22 +829,6 @@ void GameLayer::onLeft()
 
 	LoadLayer::unloadAllCharsIMG(_CharacterArray);
 	removeSprites(format("Unit/Tower/Tower{}.plist", mapId));
-		// Lepas tekstur peta, background, dan tower dari cache. Yang masih tampil tidak terganggu
-	// karena sprite dan peta memegang teksturnya sendiri.
-	{
-		CCTextureCache *tc = CCTextureCache::sharedTextureCache();
-		for (const auto &key : s_mapTextureKeys)
-			tc->removeTextureForKey(key.c_str());
-		s_mapTextureKeys.clear();
-
-		string bgKey = GetMapBgPath(mapId);
-		tc->removeTextureForKey(bgKey.c_str());
-
-		string towerBase = format("Unit/Tower/Tower{}", mapId);
-		tc->removeTextureForKey((towerBase + ".pvr.ccz").c_str());
-		tc->removeTextureForKey((towerBase + ".astc").c_str());
-		tc->removeTextureForKey((towerBase + ".png").c_str());
-	}
 
 	if (_isHardCoreGame)
 	{
