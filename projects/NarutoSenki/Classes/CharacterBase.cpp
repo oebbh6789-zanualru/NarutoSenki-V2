@@ -2178,7 +2178,7 @@ void CharacterBase::setMove(int moveLength)
 
 void CharacterBase::setSteer(int moveLength)
 {
-	// geser kiri/kanan mengikuti analog, arah hadap tidak berubah
+	// pindah posisi langsung ke kiri/kanan sesuai arah analog (arah hadap tidak berubah)
 	if (!isPlayer() || getKnockLength() || _state == State::HURT)
 		return;
 
@@ -2186,13 +2186,15 @@ void CharacterBase::setSteer(int moveLength)
 	if (dir == 0)
 		return;
 
-	float x = getPositionX();
 	float tile = getGameLayer()->currentMap->getTileSize().width;
 	float mapWidth = (getGameLayer()->currentMap->getMapSize().width - 1) * tile;
-	if ((dir < 0 && x <= tile) || (dir > 0 && x >= mapWidth))
-		return;
+	float x = getPositionX() + dir * moveLength;
+	if (x < tile)
+		x = tile;
+	if (x > mapWidth)
+		x = mapWidth;
 
-	runAction(MoveBy::create(0.1f, Vec2(dir * moveLength, 0)));
+	setPosition(Vec2(x, getPositionY()));
 }
 
 void CharacterBase::setJump(bool jumpDirection)
