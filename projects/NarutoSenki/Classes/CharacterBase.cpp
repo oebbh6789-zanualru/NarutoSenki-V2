@@ -1090,6 +1090,16 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 					auto call = CallFunc::create(std::bind(&CharacterBase::setControl, this, keyValue));
 					list.pushBack(call);
 				}
+				else if (key == "setZoom")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setCamZoom, this, keyValue));
+					list.pushBack(call);
+				}
+				else if (key == "setCamera")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setCamShift, this, keyValue));
+					list.pushBack(call);
+				}
 				else if (key == "setSteer")
 				{
 					int moveLength = dic->valueForKey(key)->intValue();
@@ -2179,6 +2189,32 @@ void CharacterBase::setMove(int moveLength)
 			mv = MoveBy::create(0.1f, Vec2(_isFlipped ? -moveLength : moveLength, 0));
 			runAction(mv);
 		}
+	}
+}
+
+// ambil waktu dari "nilai,waktu" (100 = 1 detik), 0 = bertahan
+static float camDuration(const string &value)
+{
+	auto comma = value.find(',');
+	return comma == string::npos ? 0 : atof(value.c_str() + comma + 1) / 100.0f;
+}
+
+void CharacterBase::setCamZoom(const string &value)
+{
+	float zoom = atof(value.c_str());
+	if (isPlayer() && zoom > 0)
+	{
+		getGameLayer()->_camZoomTarget = zoom;
+		getGameLayer()->_camZoomTime = camDuration(value);
+	}
+}
+
+void CharacterBase::setCamShift(const string &value)
+{
+	if (isPlayer())
+	{
+		getGameLayer()->_camShiftTarget = atof(value.c_str());
+		getGameLayer()->_camShiftTime = camDuration(value);
 	}
 }
 

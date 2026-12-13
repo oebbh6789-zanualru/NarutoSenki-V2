@@ -54,6 +54,8 @@ class GameLayer : public Layer
 
 	friend class LoadLayer;
 	friend class BattleRuntimeSystem;
+	
+	
 
 public:
 	GameLayer();
@@ -65,6 +67,10 @@ public:
 	uint32_t _second;
 	uint32_t _minute;
 	int mapId;
+	
+	float _camZoom = 1.0f, _camZoomTarget = 1.0f;
+    float _camShift = 0, _camShiftTarget = 0;
+    float _camZoomTime = 0, _camShiftTime = 0;
 
 	const char *kName;
 	const char *aName;
