@@ -92,7 +92,11 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
-	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, 0));
+	// saat zoom, kamera ikut naik turun mengikuti karakter
+	float camY = MAX(playerPoint.y - winSize.height / 2 / zoom, 0.0f);
+	camY *= MIN(fabsf(zoom - 1.0f) * 5.0f, 1.0f);
+
+	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, -camY * zoom));
 }
 
 void SpawnSystem::initMatchUnits(GameLayer *layer) const
@@ -927,7 +931,7 @@ void GameLayer::setOugis(CharacterBase *sender)
 		blend = LayerColor::create(ccc4(0, 0, 0, 200), winSize.width, winSize.height);
 		blend->setAnchorPoint(Vec2(0, 0));
 		blend->setScale(1.0f / getScale());
-		blend->setPosition(Vec2(-getPositionX() / getScale(), 0));
+		blend->setPosition(Vec2(-getPositionX() / getScale(), -getPositionY() / getScale()));
 		addChild(blend, 1000);
 		sender->setZOrder(2000);
 

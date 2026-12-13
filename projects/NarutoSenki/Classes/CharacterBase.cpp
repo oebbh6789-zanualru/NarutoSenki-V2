@@ -2213,7 +2213,9 @@ void CharacterBase::setCamShift(const string &value)
 {
 	if (isPlayer())
 	{
-		getGameLayer()->_camShiftTarget = atof(value.c_str());
+		// positif = ke depan arah hadap, negatif = ke belakang
+		float shift = atof(value.c_str());
+		getGameLayer()->_camShiftTarget = _isFlipped ? -shift : shift;
 		getGameLayer()->_camShiftTime = camDuration(value);
 	}
 }
