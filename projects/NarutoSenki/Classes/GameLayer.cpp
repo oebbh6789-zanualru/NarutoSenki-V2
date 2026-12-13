@@ -70,7 +70,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 		playerPoint = layer->currentPlayer->getPosition();
 
 	// hitung mundur, lalu kembali normal
-	const float dt = Director::getInstance()->getDeltaTime();
+	const float dt = CCDirector::sharedDirector()->getAnimationInterval();
 	if (layer->_camZoomTime > 0 && (layer->_camZoomTime -= dt) <= 0)
 		layer->_camZoomTarget = 1.0f;
 	if (layer->_camShiftTime > 0 && (layer->_camShiftTime -= dt) <= 0)
@@ -90,7 +90,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 		x = mapWidth / 2;
 	x += layer->_camShift;
 
-	layer->setAnchorPoint(Vec2::ZERO);
+	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
 	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, 0));
 }
@@ -925,7 +925,7 @@ void GameLayer::setOugis(CharacterBase *sender)
 		updateViewPoint(0.01f);
 
 		blend = LayerColor::create(ccc4(0, 0, 0, 200), winSize.width, winSize.height);
-		blend->setAnchorPoint(Vec2::ZERO);
+		blend->setAnchorPoint(Vec2(0, 0));
 		blend->setScale(1.0f / getScale());
 		blend->setPosition(Vec2(-getPositionX() / getScale(), 0));
 		addChild(blend, 1000);
