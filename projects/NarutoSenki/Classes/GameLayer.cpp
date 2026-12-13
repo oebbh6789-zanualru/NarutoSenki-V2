@@ -92,11 +92,10 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
-	// saat zoom, kamera ikut naik turun mengikuti karakter
-	float camY = MAX(playerPoint.y - winSize.height / 2 / zoom, 0.0f);
-	camY *= MIN(fabsf(zoom - 1.0f) * 5.0f, 1.0f);
+	// zoom dekat berpusat di tengah layar (atas-bawah diam), zoom jauh menempel di bawah
+	const float posY = zoom > 1.0f ? winSize.height / 2 * (1.0f - zoom) : 0.0f;
 
-	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, -camY * zoom));
+	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, posY));
 }
 
 void SpawnSystem::initMatchUnits(GameLayer *layer) const
