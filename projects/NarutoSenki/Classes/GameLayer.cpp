@@ -88,12 +88,14 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 	x = MIN(x, mapWidth - half);
 	if (half * 2 > mapWidth)
 		x = mapWidth / 2;
+	// saat zoom, kamera mengikuti posisi karakter 100% (tanpa batas tepi peta)
+	const float follow = MIN(fabsf(zoom - 1.0f) * 5.0f, 1.0f);
+	x += (playerPoint.x - x) * follow;
 	x += layer->_camShift;
 
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
-	// zoom dekat berpusat di tengah layar (atas-bawah diam), zoom jauh menempel di bawah
-	const float posY = zoom > 1.0f ? winSize.height / 2 * (1.0f - zoom) : 0.0f;
+	const float posY = (winSize.height / 2 - playerPoint.y * zoom) * follow;
 
 	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, posY));
 }
