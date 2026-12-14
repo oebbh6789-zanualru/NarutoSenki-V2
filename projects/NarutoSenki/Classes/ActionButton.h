@@ -27,6 +27,7 @@ public:
 	float _phaseWait;
 	bool _inClick;
 	bool _phaseBuffered;
+	bool _phaseAnimating; // animasi phase sendiri sedang jalan
 	void updatePhase(float dt);
 
 	bool init(const string &szImage);

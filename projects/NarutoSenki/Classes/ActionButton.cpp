@@ -16,6 +16,8 @@ ActionButton::ActionButton()
 	_phaseCount = 0;
 	_phaseWait = 0;
 	_inClick = false;
+	_phaseBuffered = false;
+	_phaseAnimating = false;
 	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
@@ -87,6 +89,17 @@ void ActionButton::click()
 	if (_inClick)
 		return;
 
+	// tekan saat animasi phase masih jalan: simpan, jalan otomatis begitu selesai
+	if (_delegate && _phaseCount > 0 && _phaseAnimating && !_delegate->getSkillFinish())
+	{
+		auto p = getGameLayer()->currentPlayer;
+		if (p && p->hasPhase(_abType))
+		{
+			_phaseBuffered = true;
+			return;
+		}
+	}
+
 	if (_delegate && isCanClick())
 	{
 		auto player = getGameLayer()->currentPlayer;
@@ -98,9 +111,10 @@ void ActionButton::click()
 				return;
 
 			unschedule(schedule_selector(ActionButton::updatePhase));
-			_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
+			_delegate->removeChildByTag(9000 + (int)_abType); // hapus bar
 			_phaseWait = 0;
 			player->_phase = ++_phaseCount;
+			_phaseAnimating = true;
 
 			if (_phaseCount >= 3)
 			{
@@ -109,7 +123,7 @@ void ActionButton::click()
 			}
 			else
 			{
-				schedule(schedule_selector(ActionButton::updatePhase), 0.1f);
+				schedule(schedule_selector(ActionButton::updatePhase));
 			}
 
 			_inClick = true;
@@ -139,39 +153,57 @@ void ActionButton::click()
 
 void ActionButton::updatePhase(float dt)
 {
-	// waktu tunggu hanya dihitung setelah animasi skill selesai
-	if (_delegate->ougisLayer || !_delegate->getSkillFinish())
+	// waktu tunggu mulai setelah animasi phase sendiri selesai,
+	// lalu terus jalan walau ada hurt, nAttack, atau ougi
+	if (_phaseAnimating)
+	{
+		if (!_delegate->getSkillFinish())
+			return;
+		_phaseAnimating = false;
+	}
+
+	if (_phaseBuffered)
+	{
+		if (_delegate->getSkillFinish() && !_delegate->ougisLayer)
+		{
+			_phaseBuffered = false;
+			click();
+		}
 		return;
+	}
 
 	_phaseWait += dt;
 	auto player = getGameLayer()->currentPlayer;
 	float batas = player ? player->_phaseTime : 2.0f;
 
-	// cincin sisa waktu
-	CCDrawNode *ring = (CCDrawNode *)_delegate->getChildByTag(9000 + (int)_abType);
-	if (!ring)
+	// bar sisa waktu, gambar sama seperti skill 4/5
+	int tag = 9000 + (int)_abType;
+	ClippingNode *bar = (ClippingNode *)_delegate->getChildByTag(tag);
+	if (!bar)
 	{
-		ring = CCDrawNode::create();
-		_delegate->addChild(ring, 600, 9000 + (int)_abType);
+		auto stencil = Sprite::createWithSpriteFrameName("icon_bg1.png");
+		stencil->setAnchorPoint(Vec2(0, 0));
+		bar = ClippingNode::create();
+		bar->setStencil(stencil);
+		bar->setPosition(getPosition());
+
+		auto fill = Sprite::createWithSpriteFrameName("icon_bg2.png");
+		fill->setPosition(Vec2(fill->getContentSize().width / 2, fill->getContentSize().height / 2));
+		bar->addChild(fill, 0, 1);
+		_delegate->addChild(bar, -50, tag);
 	}
-	ring->clear();
-	CCPoint c(getPositionX() + getContentSize().width / 2,
-			  getPositionY() + getContentSize().height / 2);
-	float r = getContentSize().width / 2;
-	int n = (int)(40 * (1.0f - _phaseWait / batas));
-	for (int i = 0; i < n; i++)
-	{
-		float a1 = M_PI / 2 - i * 2 * M_PI / 40;
-		float a2 = M_PI / 2 - (i + 1) * 2 * M_PI / 40;
-		ring->drawSegment(CCPoint(c.x + cosf(a1) * r, c.y + sinf(a1) * r),
-						  CCPoint(c.x + cosf(a2) * r, c.y + sinf(a2) * r),
-						  2.0f, ccc4f(1.0f, 0.8f, 0.0f, 1.0f));
-	}
+	float sisa = 1.0f - _phaseWait / batas;
+	if (sisa < 0)
+		sisa = 0;
+	bar->getChildByTag(1)->setRotation(-180.0f * sisa);
 
 	if (_phaseWait >= batas)
 	{
+		if (_delegate->ougisLayer)
+			return; // habis waktunya ditunda sampai layar ougi selesai
+
 		unschedule(schedule_selector(ActionButton::updatePhase));
-		_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
+		_delegate->removeChildByTag(9000 + (int)_abType); // hapus bar
 		_phaseCount = 0;
 		beganAnimation(); // telat menekan: cooldown
 	}
@@ -608,8 +640,10 @@ void ActionButton::updateProgressMark()
 void ActionButton::reset()
 {
 	unschedule(schedule_selector(ActionButton::updatePhase));
-	_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
+	_delegate->removeChildByTag(9000 + (int)_abType); // hapus bar
 	_phaseCount = 0;
+	_phaseBuffered = false;
+	_phaseAnimating = false;
 
 	clearClick();
 
