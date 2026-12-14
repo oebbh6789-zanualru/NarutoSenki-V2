@@ -95,7 +95,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
-	const float posY = (winSize.height / 1 - playerPoint.y * zoom) * follow;
+	const float posY = (winSize.height / 0.5f - playerPoint.y * zoom) * follow;
 
 	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, posY));
 }
