@@ -16,7 +16,6 @@ ActionButton::ActionButton()
 	_phaseCount = 0;
 	_phaseWait = 0;
 	_inClick = false;
-	_phaseBuffered = false;
 	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
@@ -88,17 +87,6 @@ void ActionButton::click()
 	if (_inClick)
 		return;
 
-	// tekan saat animasi phase masih jalan: simpan, jalan otomatis begitu selesai
-	if (_delegate && _phaseCount > 0 && !_delegate->getSkillFinish())
-	{
-		auto p = getGameLayer()->currentPlayer;
-		if (p && p->hasPhase(_abType))
-		{
-			_phaseBuffered = true;
-			return;
-		}
-	}
-
 	if (_delegate && isCanClick())
 	{
 		auto player = getGameLayer()->currentPlayer;
@@ -110,6 +98,7 @@ void ActionButton::click()
 				return;
 
 			unschedule(schedule_selector(ActionButton::updatePhase));
+			removeChildByTag(999); // hapus cincin
 			_phaseWait = 0;
 			player->_phase = ++_phaseCount;
 
@@ -120,7 +109,7 @@ void ActionButton::click()
 			}
 			else
 			{
-				schedule(schedule_selector(ActionButton::updatePhase));
+				schedule(schedule_selector(ActionButton::updatePhase), 0.1f);
 			}
 
 			_inClick = true;
@@ -154,18 +143,34 @@ void ActionButton::updatePhase(float dt)
 	if (_delegate->ougisLayer || !_delegate->getSkillFinish())
 		return;
 
-	if (_phaseBuffered)
-	{
-		_phaseBuffered = false;
-		click();
-		return;
-	}
-
 	_phaseWait += dt;
 	auto player = getGameLayer()->currentPlayer;
-	if (_phaseWait >= (player ? player->_phaseTime : 2.0f))
+	float batas = player ? player->_phaseTime : 2.0f;
+
+	// cincin sisa waktu
+	CCDrawNode *ring = (CCDrawNode *)getChildByTag(999);
+	if (!ring)
+	{
+		ring = CCDrawNode::create();
+		addChild(ring, 10, 999);
+	}
+	ring->clear();
+	CCPoint c(getContentSize().width / 2, getContentSize().height / 2);
+	float r = getContentSize().width / 2;
+	int n = (int)(40 * (1.0f - _phaseWait / batas));
+	for (int i = 0; i < n; i++)
+	{
+		float a1 = M_PI / 2 - i * 2 * M_PI / 40;
+		float a2 = M_PI / 2 - (i + 1) * 2 * M_PI / 40;
+		ring->drawSegment(CCPoint(c.x + cosf(a1) * r, c.y + sinf(a1) * r),
+						  CCPoint(c.x + cosf(a2) * r, c.y + sinf(a2) * r),
+						  2.0f, ccc4f(1.0f, 0.8f, 0.0f, 1.0f));
+	}
+
+	if (_phaseWait >= batas)
 	{
 		unschedule(schedule_selector(ActionButton::updatePhase));
+		removeChildByTag(999); // hapus cincin
 		_phaseCount = 0;
 		beganAnimation(); // telat menekan: cooldown
 	}
@@ -602,8 +607,8 @@ void ActionButton::updateProgressMark()
 void ActionButton::reset()
 {
 	unschedule(schedule_selector(ActionButton::updatePhase));
+	removeChildByTag(999); // hapus cincin
 	_phaseCount = 0;
-	_phaseBuffered = false;
 
 	clearClick();
 
