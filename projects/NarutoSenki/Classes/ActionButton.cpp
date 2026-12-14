@@ -98,7 +98,7 @@ void ActionButton::click()
 				return;
 
 			unschedule(schedule_selector(ActionButton::updatePhase));
-			removeChildByTag(999); // hapus cincin
+			_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
 			_phaseWait = 0;
 			player->_phase = ++_phaseCount;
 
@@ -148,14 +148,15 @@ void ActionButton::updatePhase(float dt)
 	float batas = player ? player->_phaseTime : 2.0f;
 
 	// cincin sisa waktu
-	CCDrawNode *ring = (CCDrawNode *)getChildByTag(999);
+	CCDrawNode *ring = (CCDrawNode *)_delegate->getChildByTag(9000 + (int)_abType);
 	if (!ring)
 	{
 		ring = CCDrawNode::create();
-		addChild(ring, 10, 999);
+		_delegate->addChild(ring, 600, 9000 + (int)_abType);
 	}
 	ring->clear();
-	CCPoint c(getContentSize().width / 2, getContentSize().height / 2);
+	CCPoint c(getPositionX() + getContentSize().width / 2,
+			  getPositionY() + getContentSize().height / 2);
 	float r = getContentSize().width / 2;
 	int n = (int)(40 * (1.0f - _phaseWait / batas));
 	for (int i = 0; i < n; i++)
@@ -170,7 +171,7 @@ void ActionButton::updatePhase(float dt)
 	if (_phaseWait >= batas)
 	{
 		unschedule(schedule_selector(ActionButton::updatePhase));
-		removeChildByTag(999); // hapus cincin
+		_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
 		_phaseCount = 0;
 		beganAnimation(); // telat menekan: cooldown
 	}
@@ -607,7 +608,7 @@ void ActionButton::updateProgressMark()
 void ActionButton::reset()
 {
 	unschedule(schedule_selector(ActionButton::updatePhase));
-	removeChildByTag(999); // hapus cincin
+	_delegate->removeChildByTag(9000 + (int)_abType); // hapus cincin
 	_phaseCount = 0;
 
 	clearClick();
