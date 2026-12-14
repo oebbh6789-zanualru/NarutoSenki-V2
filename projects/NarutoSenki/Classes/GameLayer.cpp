@@ -79,6 +79,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 	// transisi halus menuju nilai dari XML
 	layer->_camZoom += (layer->_camZoomTarget - layer->_camZoom) * 0.12f;
 	layer->_camShift += (layer->_camShiftTarget - layer->_camShift) * 0.12f;
+	layer->_camPos += (layer->_camPosTarget - layer->_camPos) * 0.12f;
 	const float zoom = layer->_camZoom;
 
 	const float mapWidth = layer->currentMap->getMapSize().width * layer->currentMap->getTileSize().width;
@@ -96,7 +97,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
 	// MIN(..., 0): bagian bawah peta tidak pernah lewat tepi bawah layar
-	const float posY = MIN((winSize.height * 0.5f - playerPoint.y * zoom) * follow, 0.0f);
+	const float posY = MIN((winSize.height * layer->_camPos - playerPoint.y * zoom) * follow, 0.0f);
 
 	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, posY));
 }

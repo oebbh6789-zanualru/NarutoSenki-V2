@@ -71,6 +71,7 @@ public:
 	float _camZoom = 1.0f, _camZoomTarget = 1.0f;
     float _camShift = 0, _camShiftTarget = 0;
     float _camZoomTime = 0, _camShiftTime = 0;
+	float _camPos = 0.5f, _camPosTarget = 0.5f;
 
 	const char *kName;
 	const char *aName;

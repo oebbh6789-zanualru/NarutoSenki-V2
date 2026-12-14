@@ -2199,6 +2199,14 @@ static float camDuration(const string &value)
 	return comma == string::npos ? 0 : atof(value.c_str() + comma + 1) / 100.0f;
 }
 
+// angka ketiga "zoom,durasi,posisi": tinggi kaki di layar (0 bawah, 1 atas)
+static float camPosition(const string &value)
+{
+	auto first = value.find(',');
+	auto second = first == string::npos ? string::npos : value.find(',', first + 1);
+	return second == string::npos ? 0.5f : atof(value.c_str() + second + 1);
+}
+
 void CharacterBase::setCamZoom(const string &value)
 {
 	float zoom = atof(value.c_str());
@@ -2206,6 +2214,7 @@ void CharacterBase::setCamZoom(const string &value)
 	{
 		getGameLayer()->_camZoomTarget = zoom;
 		getGameLayer()->_camZoomTime = camDuration(value);
+		getGameLayer()->_camPosTarget = camPosition(value);
 	}
 }
 
