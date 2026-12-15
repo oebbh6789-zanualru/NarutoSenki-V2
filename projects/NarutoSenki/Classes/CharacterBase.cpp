@@ -1653,11 +1653,15 @@ void CharacterBase::setDamgeEffect(const string &type)
 			if (isNotFlog())
 			{
 				Effect *ef = Effect::create(type, this);
+				if (!ef)
+					return;
 				getGameLayer()->damageEffectBatch->addChild(ef, 5000);
 			}
 			else
 			{
 				Effect *ef = Effect::create(type, this);
+				if (!ef)
+					return;
 				getGameLayer()->damageEffectBatch->addChild(ef);
 			}
 
@@ -2076,6 +2080,9 @@ void CharacterBase::setAttackBox(const string &effectType)
 	// format: "f_hit" atau "f_hit:96" (angka = parameter dampak)
 	auto sep = effectType.find(':');
 	_effectType = effectType.substr(0, sep);
+	// buang spasi/enter di ujung nama supaya cocok dengan registry efek
+	_effectType.erase(_effectType.find_last_not_of(" \t\r\n") + 1);
+	_effectType.erase(0, _effectType.find_first_not_of(" \t\r\n"));
 	_effectParam = (sep != string::npos) ? (float)atof(effectType.c_str() + sep + 1) : 0;
 
 	if (_state == State::HURT)
