@@ -17,6 +17,7 @@ ActionButton::ActionButton()
 	_phaseWait = 0;
 	_inClick = false;
 	_phaseBuffered = false;
+	_phaseBufferLeft = 0;
 	_phaseAnimating = false;
 	clipper = nullptr;
 	_cost = nullptr;
@@ -96,6 +97,7 @@ void ActionButton::click()
 		if (p && p->hasPhase(_abType))
 		{
 			_phaseBuffered = true;
+			_phaseBufferLeft = 0.25f; // tekanan kecepatan ini masih dianggap sah
 			return;
 		}
 	}
@@ -153,6 +155,15 @@ void ActionButton::click()
 
 void ActionButton::updatePhase(float dt)
 {
+	// tekanan awal hanya berlaku sebentar: kalau animasi belum selesai
+	// dalam waktu itu, tekanan dibuang (harus menekan lagi)
+	if (_phaseBuffered)
+	{
+		_phaseBufferLeft -= dt;
+		if (_phaseBufferLeft <= 0)
+			_phaseBuffered = false;
+	}
+
 	// waktu tunggu mulai setelah animasi phase sendiri selesai,
 	// lalu terus jalan walau ada hurt, nAttack, atau ougi
 	if (_phaseAnimating)

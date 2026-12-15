@@ -257,6 +257,7 @@ public:
 
 
 	PROP_REF(string, _effectType, EffectType);
+	float			_effectParam = 0;
 	bool			_hurtFromLeft;
 	bool			_hurtFromRight;
 

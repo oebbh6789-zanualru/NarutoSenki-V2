@@ -601,22 +601,22 @@ void CharacterBase::acceptAttack(Ref *object)
 						else if (hitType == "f_hit" || hitType == "bf_hit")
 						{
 							autoFlip(attacker);
-							floatUP(64, true);
+							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 64, true);
 						}
 						else if (hitType == "f2_hit")
 						{
 							autoFlip(attacker);
-							floatUP(128, true);
+							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 128, true);
 						}
 				 		else if (hitType == "air_hit")
 						{
 							autoFlip(attacker);
-							floatUP(99, true);
+							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 99, true);
 						}
 						else if (hitType == "b_hit")
 						{
 							autoFlip(attacker);
-							floatUP(16, false);
+							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 16, false);
 						}
 						else if (hitType == "ab_hit")
 						{
@@ -931,7 +931,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(64, true);
+								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 64, true);
 							}
 						}
 						else if (hitType == "f2_hit")
@@ -942,7 +942,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(128, true);
+								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 128, true);
 							}
 						}
 		 				else if (hitType == "air_hit")
@@ -953,7 +953,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(99, true);
+								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 99, true);
 							}
 						}
 						else if (hitType == "b_hit")
@@ -965,7 +965,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(16, false);
+								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 16, false);
 							}
 						}
 						else if (hitType == "ab_hit")
@@ -2073,7 +2073,10 @@ void CharacterBase::setDSound(const string &file)
 
 void CharacterBase::setAttackBox(const string &effectType)
 {
-	_effectType = effectType;
+	// format: "f_hit" atau "f_hit:96" (angka = parameter dampak)
+	auto sep = effectType.find(':');
+	_effectType = effectType.substr(0, sep);
+	_effectParam = (sep != string::npos) ? (float)atof(effectType.c_str() + sep + 1) : 0;
 
 	if (_state == State::HURT)
 	{

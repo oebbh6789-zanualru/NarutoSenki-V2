@@ -27,6 +27,7 @@ public:
 	float _phaseWait;
 	bool _inClick;
 	bool _phaseBuffered;
+	float _phaseBufferLeft; // sisa waktu tekanan awal berlaku (detik)
 	bool _phaseAnimating; // animasi phase sendiri sedang jalan
 	void updatePhase(float dt);
 
