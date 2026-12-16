@@ -1,4 +1,5 @@
 #include "CharacterBase.h"
+#include <unordered_map>
 #include "Core/Provider.hpp"
 #include "HudLayer.h"
 #include "GameLayer.h"
@@ -248,18 +249,60 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 	}
 }
 
+// Membaca <e type="setBaseScale"> dari XML Idle unit secara langsung (di-cache per nama).
+// Tidak bergantung pada kelas turunan atau pendaftaran karakter.
+static float readXmlBaseScale(const string &name)
+{
+	static std::unordered_map<string, float> cache;
+	auto found = cache.find(name);
+	if (found != cache.end())
+		return found->second;
+
+	float result = 0;
+	auto fileUtils = FileUtils::sharedFileUtils();
+	const char *dirs[] = {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"};
+	for (auto dir : dirs)
+	{
+		string fpath = fileUtils->fullPathForFilename((string("Unit/") + dir + "/" + name + "/" + name + ".xml").c_str());
+		if (!fileUtils->isFileExist(fpath))
+			continue;
+
+		CCArray *anim = CCArray::create();
+		if (KTools::readXMLToArray(fpath, anim) && anim->count() > 0)
+		{
+			auto idle = (CCArray *)(anim->objectAtIndex(0)); // action pertama = Idle
+			auto frames = (CCArray *)(idle->objectAtIndex(1));
+			for (uint32_t i = 0; i < frames->count(); ++i)
+			{
+				auto dic = (CCDictionary *)(frames->objectAtIndex(i));
+				const string v(dic->valueForKey("setBaseScale")->m_sString);
+				if (!v.empty())
+				{
+					result = atof(v.c_str());
+					break;
+				}
+			}
+		}
+		break;
+	}
+	cache[name] = result;
+	return result;
+}
+
 void CharacterBase::update(float dt)
 {
-	if (!_scaleInit)
+	if (!_scaleInit && !getName().empty())
 	{
 		_scaleInit = true;
-		float nameScale = 0;
-		if (getName() == "PainBR")
-			nameScale = 1.9f;
-		if (nameScale > 0)
+		float xmlScale = readXmlBaseScale(getName());
+		if (xmlScale > 0)
 		{
-			_baseScale = nameScale;
-			setScale(nameScale);
+			_baseScale = xmlScale;
+			setScale(xmlScale);
+		}
+		else if (_baseScale != 1.0f)
+		{
+			setScale(_baseScale);
 		}
 	}
 
@@ -1115,8 +1158,8 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				}
 				else if (key == "setBaseScale")
 				{
-					auto call = CallFunc::create(std::bind(&CharacterBase::setBaseScale, this, keyValue));
-					list.pushBack(call);
+					// dipasang saat XML dimuat, tidak menunggu animasi idle berjalan
+					setBaseScale(keyValue);
 				}
 				else if (key == "setCamera")
 				{
