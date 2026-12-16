@@ -96,8 +96,7 @@ void BattleRuntimeSystem::updateViewPoint(GameLayer *layer) const
 
 	layer->setAnchorPoint(Vec2(0, 0));
 	layer->setScale(zoom);
-	// MIN(..., 0): bagian bawah peta tidak pernah lewat tepi bawah layar
-	const float posY = MIN((winSize.height * layer->_camPos - playerPoint.y * zoom) * follow, 0.0f);
+	const float posY = (winSize.height * layer->_camPos - playerPoint.y * zoom) * follow;
 
 	layer->setPosition(Vec2(winSize.width / 2 - x * zoom, posY));
 }
