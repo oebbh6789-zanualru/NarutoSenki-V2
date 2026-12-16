@@ -1,0 +1,895 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <animation>
+   
+    <action name="Idle">
+	 <data>
+	    <p type="attackType">Yahiko</p>
+        <p type="attackValue">6000</p>
+        <p type="attackRangeX">63</p>
+        <p type="attackRangeY">78</p>
+        <p type="cd">224</p>
+      </data>
+      <frame>
+        <f>Yahiko_Idle_01</f>
+        <e type="setDelay">-2</e>
+     
+        <f>Yahiko_Idle_02</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_Idle_03</f>
+        <e type="setDelay">-2</e>
+     
+        <f>Yahiko_Idle_04</f>
+        <e type="setDelay">-2</e>
+      </frame>
+    </action>
+   
+    <action name="Walk">
+      <frame>
+        <f>Yahiko_Walk_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/walk.mp3</e>
+        <f>Yahiko_Walk_02</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_Walk_03</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_Walk_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/walk.mp3</e>
+        <f>Yahiko_Walk_05</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_Walk_06</f>
+        <e type="setDelay">-2</e>
+      </frame>
+    </action>
+   
+    <action name="Hurt">
+      <frame>
+        <e type="setMove">32</e>
+        <f>Yahiko_Hurt_01</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_Hurt_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/hurt.ogg</e>
+      </frame>
+    </action>
+   
+   <action name="AirHurt">
+     <frame>
+         <f>Yahiko_AirHurt_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/hurt.ogg</e>
+     </frame>
+   </action>
+   
+   <action name="KnockDown">
+      <frame>
+          <f>Yahiko_KnockDown_01</f>
+        <e type="setDelay">-2</e>
+          <f>Yahiko_KnockDown_02</f>
+          <e type="setDelay">10</e>
+          <f>Yahiko_KnockDown_03</f>
+          <e type="setDelay">60</e>
+          <f>Yahiko_KnockDown_04</f>
+        <e type="setDelay">-2</e>
+      </frame>
+    </action>
+   
+    <action name="Float">
+      <frame>
+          <f>Yahiko_Float_01</f>
+          <e type="setDelay">10</e>
+          <f>Yahiko_Float_02</f>
+          <e type="setDelay">10</e>
+          <f>Yahiko_Float_03</f>
+        <e type="setDelay">-2</e>
+      </frame>
+    </action>
+   
+    <action name="Dead">
+      <frame>
+          <f>Yahiko_KnockDown_01</f>
+        <e type="setDelay">-2</e>
+          <f>Yahiko_KnockDown_02</f>
+        <e type="setDelay">-2</e>
+          <f>Yahiko_KnockDown_03</f>
+        <e type="setDelay">-2</e>
+          <e type="setSound">Audio/Yahiko/dead.ogg</e>
+      </frame>
+    </action>
+   
+    <action name="nAttack">
+      <data>
+	    <p type="attackType">nAttack</p>
+        <p type="attackValue">80</p>
+        <p type="attackRangeX">10</p>
+        <p type="attackRangeY">30</p>
+        <p type="cd">0</p>
+      </data>
+      <frame>
+        <f>Yahiko_NAttack_01</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>Yahiko_NAttack_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack1.wav</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack1.wav</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>Yahiko_NAttack_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack4.wav</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>Yahiko_NAttack_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>Yahiko_NAttack_13</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack4.wav</e>
+        <e type="setAttackBox">b_hit</e>
+        <f>Yahiko_NAttack_14</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_15</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_16</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_17</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_18</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_19</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_20</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_21</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/09.ogg</e>
+        <e type="setSound">Audio/Yahiko/Attack4.wav</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>Yahiko_NAttack_22</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_23</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_24</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_25</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_26</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">n_hit</e>
+        <f>Yahiko_NAttack_27</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_28</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_29</f>
+        <e type="setDelay">-2</e>
+        <f>Yahiko_NAttack_30</f>
+        <e type="setDelay">-2</e>
+      </frame>
+    </action>
+
+   <action name="skill01">
+     <data>
+	   <p type="attackType">cAttack</p>
+       <p type="attackValue">260</p>
+       <p type="attackRangeX">52</p>
+       <p type="attackRangeY">75</p>
+       <p type="cd">25</p>
+     </data>
+     <frame>
+        <f>OldSlash_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>OldSlash_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/RayQamaitazhiSlash.mp3</e>
+        <e type="setAttackBox">f_hit</e>
+
+        <f>OldSlash_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+       
+        <f>OldSlash_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+
+        <f>OldSlash_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+
+        <f>OldSlash_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+
+        <f>OldSlash_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>Suisuha0_01</f>
+        <e type="setDelay">-2</e>
+        <f>Suisuha0_02</f>
+        <e type="setDelay">-2</e>
+        <f>Suisuha0_03</f>
+        <e type="setDelay">-2</e>
+        <f>Suisuha0_04</f>
+        <e type="setDelay">-2</e>
+        <f>Suisuha0_05</f>
+        <e type="setDelay">-2</e>
+        <f>suisuha_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <e type="setAttackBox">l_hit</e>
+        <f>suisuha_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>suisuha_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>suisuha_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>suisuha_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>suisuha_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>suisuha_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>suisuha_13</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_14</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>suisuha_15</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/EFSuisuha.mp3</e>
+
+        <f>suisuha_16</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+     </frame>
+   </action>
+
+    <action name="skill02">
+        <data>
+		    <p type="attackType">cAttack</p>
+            <p type="attackValue">300</p>
+            <p type="attackRangeX">58</p>
+            <p type="attackRangeY">82</p>
+            <p type="cd">15</p>
+        </data>
+        <frame>
+        <f>Slask_01</f>
+        <e type="setDelay">-2</e>
+        <f>Slask_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/pedang2.mp3</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_03</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">b_hit</e>
+        <f>Slask_04</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_05</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_06</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_07</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_08</f>
+        <e type="setDelay">-2</e>
+        <f>Slask_09</f>
+        <e type="setDelay">-2</e>
+        <f>Slask_10</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setSound">Audio/Yahiko/Sword3.wav</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_11</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">b_hit</e>
+        <f>Slask_12</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_13</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_14</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Slask_15</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/09.ogg</e>
+        <f>air_01</f>
+        <e type="setDelay">-2</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>air_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>air_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>air_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>air_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>air_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>air_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>air_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>air_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>air_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>air_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        </frame>
+    </action>
+
+    <action name="skill03">
+        <data>
+			<p type="attackType">aAttack</p>
+            <p type="attackValue">320</p>
+            <p type="attackRangeX">50</p>
+            <p type="attackRangeY">82</p>
+            <p type="cd">25</p>
+        </data>
+        <frame>
+        <f>DashSlash_01</f>
+        <e type="setDelay">-2</e>
+        <f>DashSlash_02</f>
+        <e type="setDelay">-2</e>
+        <f>DashSlash_03</f>
+        <e type="setDelay">-2</e>
+        <f>DashSlash_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>DashSlash_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setChargeB">550</e>
+        <f>DashSlash_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/RayQamaitazhiSlash.mp3</e>
+        <e type="setAttackBox">b_hit</e>
+        <f>DashSlash_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>DashSlash_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">b_hit</e>
+        <f>DashSlash_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>DashSlash_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">b_hit</e>
+        <f>DashSlash_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>DashSlash_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setFlipped">10</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/09.ogg</e>
+        <f>Banjir_01</f>
+        <e type="setDelay">-2</e>
+        <f>Banjir_02</f>
+        <e type="setDelay">-2</e>
+        <f>Banjir_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>Banjir_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <e type="setAttackBox">c_hit</e>
+        <f>Banjir_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+
+        <f>Banjir_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>Banjir_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>Banjir_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Banjir_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>Banjir_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>Banjir_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Banjir_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        </frame>
+    </action>
+
+   <action name="skill04">
+     <data>
+       <p type="attackType">aAttack</p>
+       <p type="attackValue">360</p>
+       <p type="attackRangeX">64</p>
+       <p type="attackRangeY">58</p>
+       <p type="cd">1</p>
+     </data>
+     <frame>
+        <e type="setCommand">setInvincible</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/2.ogg</e>
+        <f>Fuinsui_01</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_02</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_03</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_04</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_05</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_06</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_07</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Fuinsui_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>Fuinsui_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>Fuinsui_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Fuinsui_13</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_14</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_15</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_16</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_17</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Fuinsui_18</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_19</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_20</f>
+        <e type="setDelay">-2</e>
+        <f>Fuinsui_21</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <f>Suiryudon_01</f>
+        <e type="setDelay">-2</e>
+        <f>Suiryudon_02</f>
+        <e type="setDelay">-2</e>
+        <f>Suiryudon_03</f>
+        <e type="setDelay">-2</e>
+        <f>Suiryudon_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/susanoo.ogg</e>
+
+        <f>Suiryudon_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/07.ogg</e>
+
+        <e type="setAttackBox">c_hit</e>
+
+        <f>Suiryudon_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+
+        <f>Suiryudon_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Bom.mp3</e>
+
+        <e type="setAttackBox">f_hit</e>
+
+        <f>Suiryudon_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_12</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_13</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_14</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_15</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Suiryudon_16</f>
+        <e type="setDelay">-2</e>
+        <f>Suiryudon_17</f>
+        <e type="setDelay">-2</e>
+        <e type="setCommand">reInvincible</e>
+     </frame>
+   </action>
+
+    <action name="skill05">
+     <data>
+       <p type="attackType">cAttack</p>
+       <p type="attackValue">260</p>
+       <p type="attackRangeX">70</p>
+       <p type="attackRangeY">88</p>
+       <p type="cd">1</p>
+     </data>
+     <frame>
+        <e type="setCommand">setInvincible</e>
+        <f>Punch_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/08.ogg</e>
+        <f>Punch_02</f>
+        <e type="setDelay">-2</e>
+        <f>Punch_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack3.wav</e>
+        <e type="setAttackBox">b_hit</e>
+        <f>Punch_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Punch_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">l_hit</e>
+        <f>Punch_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Punch_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Punch_08</f>
+        <e type="setDelay">-2</e>
+        <f>tendang_01</f>
+        <e type="setDelay">-2</e>
+        <f>tendang_02</f>
+        <e type="setDelay">-2</e>
+        <f>tendang_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/09.ogg</e>
+        <f>tendang_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/Attack5.wav</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>tendang_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>tendang_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>tendang_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>tendang_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>tendang_09</f>
+        <e type="setDelay">-2</e>
+        <f>tendang_10</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/4_1.ogg</e>
+
+        <f>Siuton_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>Siuton_02</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>Siuton_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>Siuton_04</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+
+        <f>Siuton_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Siuton_06</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Siuton_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>Siuton_08</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Siuton_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Siuton_10</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">c_hit</e>
+        <f>Siuton_11</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_01</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_02</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_03</f>
+        <e type="setDelay">-2</e>
+        <f>Jutsy_04</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_01</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/susanoo.ogg</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_02</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_03</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_04</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_05</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_06</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_07</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_08</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_09</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_10</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_11</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_12</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_13</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_14</f>
+        <e type="setDelay">-2</e>
+        <f>SitonSuiryudan_15</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <e type="setOugis">50</e>
+        <f>SitonSuiryudan_16</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/water_effect.ogg</e>
+
+        <f>SitonSuiryudan_17</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_18</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_19</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_20</f>
+        <e type="setDelay">-2</e>
+        <e type="setSound">Audio/Yahiko/07.ogg</e>
+
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_21</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_22</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_23</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">f_hit</e>
+        <f>SitonSuiryudan_24</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_25</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_26</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_27</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_28</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_29</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_30</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_31</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_32</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <f>SitonSuiryudan_33</f>
+        <e type="setDelay">-2</e>
+        <e type="setAttackBox">ac_hit</e>
+        <e type="setCommand">reInvincible</e>
+     </frame>
+   </action>
+   
+</animation>
