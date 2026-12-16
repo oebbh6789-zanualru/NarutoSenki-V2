@@ -250,6 +250,19 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 
 void CharacterBase::update(float dt)
 {
+	if (!_scaleInit)
+	{
+		_scaleInit = true;
+		float nameScale = 0;
+		if (getName() == "PainBR")
+			nameScale = 1.9f;
+		if (nameScale > 0)
+		{
+			_baseScale = nameScale;
+			setScale(nameScale);
+		}
+	}
+
 	if (_healBuffEffect)
 	{
 		_healBuffEffect->setPositionX(getContentSize().width / 2 + (_isFlipped ? 2 : -2));
@@ -2292,7 +2305,6 @@ void CharacterBase::setBaseScale(const string &value)
 		return;
 	_baseScale = scale;
 	setScale(scale);
-	CrashReporter::warn("DEBUG setBaseScale: " + value + " (" + getName() + ")");
 }
 
 void CharacterBase::setCamShift(const string &value)
