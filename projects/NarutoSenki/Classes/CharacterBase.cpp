@@ -601,22 +601,22 @@ void CharacterBase::acceptAttack(Ref *object)
 						else if (hitType == "f_hit" || hitType == "bf_hit")
 						{
 							autoFlip(attacker);
-							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 64, true);
+							floatUP(64, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 						}
 						else if (hitType == "f2_hit")
 						{
 							autoFlip(attacker);
-							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 128, true);
+							floatUP(128, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 						}
 				 		else if (hitType == "air_hit")
 						{
 							autoFlip(attacker);
-							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 99, true);
+							floatUP(99, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 						}
 						else if (hitType == "b_hit")
 						{
 							autoFlip(attacker);
-							floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 16, false);
+							floatUP(16, false, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 						}
 						else if (hitType == "ab_hit")
 						{
@@ -931,7 +931,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 64, true);
+								floatUP(64, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 							}
 						}
 						else if (hitType == "f2_hit")
@@ -942,7 +942,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 128, true);
+								floatUP(128, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 							}
 						}
 		 				else if (hitType == "air_hit")
@@ -953,7 +953,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 99, true);
+								floatUP(99, true, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 							}
 						}
 						else if (hitType == "b_hit")
@@ -965,7 +965,7 @@ void CharacterBase::acceptAttack(Ref *object)
 								 (attacker->_state == State::O2ATTACK ||
 								  attacker->_state == State::OATTACK)))
 							{
-								floatUP(attacker->_effectParam > 0 ? attacker->_effectParam : 16, false);
+								floatUP(16, false, attacker->_effectParam, attacker->_effectParamX, attacker->_effectParamT);
 							}
 						}
 						else if (hitType == "ab_hit")
@@ -1093,6 +1093,16 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				else if (key == "setZoom")
 				{
 					auto call = CallFunc::create(std::bind(&CharacterBase::setCamZoom, this, keyValue));
+					list.pushBack(call);
+				}
+				else if (key == "setScale")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setCharScale, this, keyValue));
+					list.pushBack(call);
+				}
+				else if (key == "setBaseScale")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setBaseScale, this, keyValue));
 					list.pushBack(call);
 				}
 				else if (key == "setCamera")
@@ -2083,8 +2093,31 @@ void CharacterBase::setAttackBox(const string &effectType)
 	// buang spasi/enter di ujung nama supaya cocok dengan registry efek
 	_effectType.erase(_effectType.find_last_not_of(" \t\r\n") + 1);
 	_effectType.erase(0, _effectType.find_first_not_of(" \t\r\n"));
-	_effectParam = (sep != string::npos) ? (float)atof(effectType.c_str() + sep + 1) : 0;
-
+	// "f_hit:y" = tinggi; "f_hit:x,y" = jarak, tinggi; "f_hit:x,y,t" = jarak, tinggi, durasi (detik)
+	_effectParam = 0;
+	_effectParamX = 0;
+	_effectParamT = 0;
+	if (sep != string::npos)
+	{
+		float nums[3] = {0, 0, 0};
+		int count = 0;
+		const char *v = effectType.c_str() + sep + 1;
+		while (v && count < 3)
+		{
+			nums[count++] = (float)atof(v);
+			v = strchr(v, ',');
+			if (v)
+				v++;
+		}
+		if (count == 1)
+			_effectParam = nums[0];
+		else
+		{
+			_effectParamX = nums[0];
+			_effectParam = nums[1];
+			_effectParamT = nums[2];
+		}
+	}
 	if (_state == State::HURT)
 	{
 		if (getName() == HeroEnum::Sasuke ||
@@ -2226,6 +2259,39 @@ void CharacterBase::setCamZoom(const string &value)
 		getGameLayer()->_camZoomTime = camDuration(value);
 		getGameLayer()->_camPosTarget = camPosition(value);
 	}
+}
+
+void CharacterBase::setCharScale(const string &value)
+{
+	float scale = atof(value.c_str());
+	if (scale <= 0)
+		scale = _baseScale; // "0" = kembali ke skala bawaan
+
+	float duration = 0;
+	auto pos = value.find(',');
+	if (pos != string::npos)
+		duration = atof(value.c_str() + pos + 1);
+
+	stopActionByTag(0x5C41E); // hentikan scale sebelumnya
+	if (duration > 0)
+	{
+		auto act = ScaleTo::create(duration, scale);
+		act->setTag(0x5C41E);
+		runAction(act);
+	}
+	else
+	{
+		setScale(scale);
+	}
+}
+
+void CharacterBase::setBaseScale(const string &value)
+{
+	float scale = atof(value.c_str());
+	if (scale <= 0)
+		return;
+	_baseScale = scale;
+	setScale(scale);
 }
 
 void CharacterBase::setCamShift(const string &value)
@@ -3135,6 +3201,8 @@ void CharacterBase::setClone(int cloneTime)
 	clone->setFlipX(_isFlipped);
 	clone->_isFlipped = _isFlipped;
 	clone->setSkillEffect("smk");
+	clone->_baseScale = _baseScale;
+	clone->setScale(getScale());
 	clone->idle();
 	getGameLayer()->_CharacterArray.push_back(clone);
 	getGameLayer()->addChild(clone, -clone->getPositionY());
@@ -4493,7 +4561,7 @@ void CharacterBase::absorb(Vec2 position, bool isImmediate)
 	}
 }
 
-void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
+void CharacterBase::floatUP(float floatHeight, bool isCancelSkill, float jumpHeight, float jumpDistance, float jumpDuration)
 {
 	if (_state == State::SATTACK && !isCancelSkill)
 	{
@@ -4556,14 +4624,18 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
 		_originY = posY;
 		ActionInterval *_floatAwayAction;
 
+		// floatHeight = preset (64/128/99/lainnya); jumpHeight > 0 = tinggi lompatan dari XML
+		auto hOr = [&](float def) { return jumpHeight > 0 ? jumpHeight : def; };
+		auto dOr = [&](float def) { return jumpDistance > 0 ? jumpDistance : def; };
+		auto tFor = [&](float t, float def) { return jumpDuration > 0 ? jumpDuration : (jumpHeight > 0 ? t * sqrtf(jumpHeight / def) : t); };
 		if (floatHeight == 64)
-	_floatAwayAction = JumpTo::create(0.8f, Vec2(posX + (_isFlipped ? 64 : -64), posY), 64, 1);
-else if (floatHeight == 128)
-	_floatAwayAction = JumpTo::create(1.0f, Vec2(posX + (_isFlipped ? 128 : -128), posY), 64, 1);
-else if (floatHeight == 99) // airborne: naik lurus ke atas, melayang, lalu jatuh
-	_floatAwayAction = JumpTo::create(0.53f, Vec2(posX, posY), 80, 1);
-else
-	_floatAwayAction = JumpTo::create(0.3f, Vec2(posX + (_isFlipped ? 8 : -8), posY), 16, 1);
+			_floatAwayAction = JumpTo::create(tFor(0.8f, 64), Vec2(posX + (_isFlipped ? dOr(64) : -dOr(64)), posY), hOr(64), 1);
+		else if (floatHeight == 128)
+			_floatAwayAction = JumpTo::create(tFor(1.0f, 64), Vec2(posX + (_isFlipped ? dOr(128) : -dOr(128)), posY), hOr(64), 1);
+		else if (floatHeight == 99) // airborne: naik lurus ke atas, melayang, lalu jatuh
+			_floatAwayAction = JumpTo::create(tFor(0.53f, 80), Vec2(posX + (_isFlipped ? jumpDistance : -jumpDistance), posY), hOr(80), 1);
+		else
+			_floatAwayAction = JumpTo::create(tFor(0.3f, 16), Vec2(posX + (_isFlipped ? dOr(8) : -dOr(8)), posY), hOr(16), 1);
 			
 		auto call = CallFunc::create(std::bind(&CharacterBase::knockDown, this));
 		_floatUPAction = newSequence(_floatAwayAction, call);

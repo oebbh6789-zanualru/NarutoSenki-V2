@@ -258,6 +258,8 @@ public:
 
 	PROP_REF(string, _effectType, EffectType);
 	float			_effectParam = 0;
+	float			_effectParamX = 0;
+	float			_effectParamT = 0;
 	bool			_hurtFromLeft;
 	bool			_hurtFromRight;
 
@@ -311,7 +313,7 @@ public:
 	void				jump() {}; // No reference
 	void				knockDown();
 	virtual void		dead();
-	void				floatUP(float floatHeight, bool isCancelSkill);
+	void				floatUP(float floatHeight, bool isCancelSkill, float jumpHeight = 0, float jumpDistance = 0, float jumpDuration = 0);
 	void				airHurt();
 
 	virtual void		doAI();
