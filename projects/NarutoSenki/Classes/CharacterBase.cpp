@@ -2292,6 +2292,7 @@ void CharacterBase::setBaseScale(const string &value)
 		return;
 	_baseScale = scale;
 	setScale(scale);
+	CrashReporter::warn("DEBUG setBaseScale: " + value + " (" + getName() + ")");
 }
 
 void CharacterBase::setCamShift(const string &value)
