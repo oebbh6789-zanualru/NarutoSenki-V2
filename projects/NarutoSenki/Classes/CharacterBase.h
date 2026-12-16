@@ -36,6 +36,9 @@ public:
 	bool _isFlipUnlocked; // joystick boleh membalik arah saat skill
 	void setControl(const string &value);
 	void setCamZoom(const string &value);
+	void setCharScale(const string &value);
+	void setBaseScale(const string &value);
+	float _baseScale = 1.0f;
     void setCamShift(const string &value);
 	void applyJoyFlip();
 	// [skill 1-3][0 = phase 2, 1 = phase 3]
