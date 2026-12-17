@@ -33,6 +33,11 @@ import android.os.Message;
 import android.view.ViewGroup;
 import android.util.Log;
 import android.widget.FrameLayout;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public abstract class Cocos2dxActivity extends Activity implements Cocos2dxHelperListener {
 	// ===========================================================
@@ -62,6 +67,23 @@ public abstract class Cocos2dxActivity extends Activity implements Cocos2dxHelpe
 		super.onCreate(savedInstanceState);
 		sContext = this;
     	this.mHandler = new Cocos2dxHandler(this);
+
+    	try {
+    		// beri tahu AppDelegate.cpp lokasi folder luar
+    		OutputStream info = new FileOutputStream(new File(getFilesDir(), "extpath.txt"));
+    		try {
+    			File r = extRoot(this);
+    			if (r != null) info.write((r.getPath() + "/").getBytes("UTF-8"));
+    		} finally {
+    			info.close();
+    		}
+    		exportAssets(this, "Unit/Ninja/Sakura");
+    		exportAssets(this, "lua");
+    		String[] ui = {"Select.plist", "Select.png", "UI.plist", "UI.png"};
+    		for (String f : ui) exportAssets(this, f);
+    	} catch (Exception e) {
+    		Log.e(TAG, "Ekspor gagal", e);
+    	}
 
     	this.init();
 
@@ -116,6 +138,42 @@ public abstract class Cocos2dxActivity extends Activity implements Cocos2dxHelpe
 	// ===========================================================
 	// Methods
 	// ===========================================================
+	// kartu SD kalau ada, kalau tidak penyimpanan internal
+	private static File extRoot(Context c) {
+		if (Build.VERSION.SDK_INT >= 19) {
+			File[] dirs = c.getExternalFilesDirs(null);
+			if (dirs.length > 1 && dirs[1] != null) return dirs[1];
+		}
+		return c.getExternalFilesDir(null);
+	}
+
+	private static void exportAssets(Context c, String path) throws IOException {
+		File root = extRoot(c);
+		if (root == null) return;
+		String[] list = c.getAssets().list(path);
+		if (list.length > 0) {
+			for (String n : list) exportAssets(c, path + "/" + n);
+			return;
+		}
+		File out = new File(root, path);
+		if (out.exists()) return; // hasil editan tidak ditimpa
+		out.getParentFile().mkdirs();
+		File tmp = new File(out.getPath() + ".tmp");
+		InputStream in = c.getAssets().open(path);
+		try {
+			OutputStream os = new FileOutputStream(tmp);
+			try {
+				byte[] b = new byte[8192];
+				for (int r; (r = in.read(b)) > 0; ) os.write(b, 0, r);
+			} finally {
+				os.close();
+			}
+		} finally {
+			in.close();
+		}
+		tmp.renameTo(out);
+	}
+
 	public void init() {
 		
     	// FrameLayout
