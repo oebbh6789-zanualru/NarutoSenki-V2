@@ -69,15 +69,22 @@ bool AppDelegate::applicationDidFinishLaunching()
 	std::string ext; // lokasi ditulis oleh Cocos2dxActivity.java
 	std::ifstream info((fu->getWritablePath() + "extpath.txt").c_str());
 	std::getline(info, ext);
-	pEngine->addSearchPath((ext + "lua").c_str());
+	// folder luar hanya dipakai kalau ada file "aktif.txt" di dalamnya
+	if (!ext.empty() && !std::ifstream((ext + "aktif.txt").c_str()).good())
+		ext.clear();
+	if (!ext.empty())
+		pEngine->addSearchPath((ext + "lua").c_str());
 
 	pEngine->addSearchPath("lua");
 	FileUtils::sharedFileUtils()->addSearchPath("lua");
 
-	auto paths = fu->getSearchPaths();
-	paths.insert(paths.begin(), ext + "lua/");
-	paths.insert(paths.begin(), ext);
-	fu->setSearchPaths(paths);
+	if (!ext.empty())
+	{
+		auto paths = fu->getSearchPaths();
+		paths.insert(paths.begin(), ext + "lua/");
+		paths.insert(paths.begin(), ext);
+		fu->setSearchPaths(paths);
+	}
 	CCLOG("------ Android writable path -> %s", FileUtils::sharedFileUtils()->getWritablePath().c_str());
 #endif
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
