@@ -24,7 +24,7 @@ static void unloadPlist(const string &p)
 		return;
 	removeSprites(p);
 		// Lepas tekstur pasangan plist ini dari cache (hanya milik plist ini)
-	if (p.size() > 6 && p.compare(p.size() - 6, 6, ".plist") == 0)
+//	if (p.size() > 6 && p.compare(p.size() - 6, 6, ".plist") == 0)
 	{
 		string base = p.substr(0, p.size() - 6);
 		CCTextureCache *tc = CCTextureCache::sharedTextureCache();
@@ -235,11 +235,13 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 	CrashReporter::breadcrumb(("menyiapkan audio " + name).c_str());
 	KTools::prepareFileOGG(name);
+	CrashReporter::breadcrumb(("audio selesai, cek plist utama " + name).c_str());
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
 	if (!FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
 	{
 		// Tampilkan peringatan alih-alih langsung force close
+		CrashReporter::breadcrumb(("PLIST TIDAK ADA: " + path).c_str());
 		CrashReporter::warn(format("Plist utama karakter tidak ditemukan:\n{}", path));
 		return;
 	}
@@ -420,6 +422,7 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
+	CrashReporter::breadcrumb(format("animasi loading {}", player).c_str());
 	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
