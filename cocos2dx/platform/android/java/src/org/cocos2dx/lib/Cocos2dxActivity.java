@@ -80,7 +80,9 @@ public abstract class Cocos2dxActivity extends Activity implements Cocos2dxHelpe
     		// salin di latar belakang supaya layar tidak tertahan
     		new Thread(new Runnable() {
     			public void run() {
-    				String[] daftar = {"Unit/Ninja/Sakura", "Select.plist", "Select.png", "UI.plist", "UI.png"};
+    				String[] daftar = {"Unit/Ninja/Sakura", "Unit/Mon", "Unit/Projectile", "Select.plist", "Select.png", "UI.plist", "UI.png",
+    					"Ougis2.plist", "Ougis2.png", "Result.plist", "Result.png",
+    					"Report.plist", "Report.png", "Record.plist", "Record.png"};
     				for (String f : daftar) {
     					try {
     						exportAssets(Cocos2dxActivity.this, f);
