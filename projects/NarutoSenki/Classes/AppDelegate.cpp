@@ -1,4 +1,5 @@
 #include "AppDelegate.h"
+#include <fstream>
 #include "CCLuaEngine.h"
 #include "script_support/CCScriptSupport.h"
 
@@ -63,8 +64,20 @@ bool AppDelegate::applicationDidFinishLaunching()
 	FileUtils::sharedFileUtils()->addSearchPath("../lua");
 #elif (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 	// pStack->setXXTEAKeyAndSign("2dxLua", strlen("2dxLua"), "XXTEA", strlen("XXTEA"));
+	// Folder luar (hasil ekspor) dibaca lebih dulu daripada isi APK
+	auto fu = FileUtils::sharedFileUtils();
+	std::string ext; // lokasi ditulis oleh Cocos2dxActivity.java
+	std::ifstream info((fu->getWritablePath() + "extpath.txt").c_str());
+	std::getline(info, ext);
+	pEngine->addSearchPath((ext + "lua").c_str());
+
 	pEngine->addSearchPath("lua");
 	FileUtils::sharedFileUtils()->addSearchPath("lua");
+
+	auto paths = fu->getSearchPaths();
+	paths.insert(paths.begin(), ext + "lua/");
+	paths.insert(paths.begin(), ext);
+	fu->setSearchPaths(paths);
 	CCLOG("------ Android writable path -> %s", FileUtils::sharedFileUtils()->getWritablePath().c_str());
 #endif
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
