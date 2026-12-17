@@ -2,10 +2,17 @@
 #include "GameMode/GameModeImpl.h"
 #include "Utils/CrashReporter.hpp"
 
+// Cek file lewat semua search path, termasuk folder luar (kartu SD)
+static bool fileAda(const string &p)
+{
+	auto fu = FileUtils::sharedFileUtils();
+	return fu->isFileExist(fu->fullPathForFilename(p.c_str()));
+}
+
 // Pembungkus addSprites/removeSprites yang mencatat jejak untuk laporan crash
 static void loadPlist(const string &p)
 {
-	if (!FileUtils::sharedFileUtils()->isFileExist(p.c_str()))
+	if (!fileAda(p.c_str()))
 	{
 		// Peringatan saja, game tidak ditutup
 		CrashReporter::warn("Plist tidak ditemukan:\n" + p);
@@ -20,7 +27,7 @@ static void unloadPlist(const string &p)
 	CrashReporter::breadcrumb(("melepas plist " + p).c_str());
 	// Unit tertentu (mis. Parents milik Chiyo) tidak punya plist di path standar.
 	// Melepas plist yang tidak ada membuat engine mengakses data kosong dan crash.
-	if (!FileUtils::sharedFileUtils()->isFileExist(p.c_str()))
+	if (!fileAda(p.c_str()))
 		return;
 	removeSprites(p);
 		// Lepas tekstur pasangan plist ini dari cache (hanya milik plist ini)
@@ -140,14 +147,14 @@ static vector<string> getExtraPlists(const string &name)
 	for (int n = 2;; ++n)
 	{
 		auto extra = format("{}{}_{}.plist", dir, name, n);
-		if (!FileUtils::sharedFileUtils()->isFileExist(extra.c_str()))
+		if (!fileAda(extra.c_str()))
 			break;
 		result.push_back(extra);
 	}
 	for (int n = 2;; ++n)
 	{
 		auto extra = format("{}{}_Skill_{}.plist", dir, name, n);
-		if (!FileUtils::sharedFileUtils()->isFileExist(extra.c_str()))
+		if (!fileAda(extra.c_str()))
 			break;
 		result.push_back(extra);
 	}
@@ -226,7 +233,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	Texture2D::PVRImagesHavePremultipliedAlpha(true);
 
 	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
-	if (FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
+	if (fileAda(path.c_str()))
 	{
 		loadPlist(path);
 	}
@@ -238,7 +245,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	CrashReporter::breadcrumb(("audio selesai, cek plist utama " + name).c_str());
 
 	path = format("Unit/Ninja/{}/{}.plist", name, name);
-	if (!FileUtils::sharedFileUtils()->isFileExist(path.c_str()))
+	if (!fileAda(path.c_str()))
 	{
 		// Tampilkan peringatan alih-alih langsung force close
 		CrashReporter::breadcrumb(("PLIST TIDAK ADA: " + path).c_str());
@@ -426,11 +433,10 @@ void LoadLayer::setLoadingAnimation(const char *player, int index)
 	if (!CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(format("{}_Walk_01", player).c_str()))
 	{
 		auto base = format("Unit/Ninja/{}/{}", player, player);
-		auto fu = FileUtils::sharedFileUtils();
 		CrashReporter::breadcrumb(format("frame {}_Walk_01 kosong; plist={} pvr={} png={}", player,
-										 (int)fu->isFileExist((base + ".plist").c_str()),
-										 (int)fu->isFileExist((base + ".pvr.ccz").c_str()),
-										 (int)fu->isFileExist((base + ".png").c_str()))
+										 (int)fileAda((base + ".plist").c_str()),
+										 (int)fileAda((base + ".pvr.ccz").c_str()),
+										 (int)fileAda((base + ".png").c_str()))
 									  .c_str());
 	}
 	else
