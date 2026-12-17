@@ -423,6 +423,18 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
 	CrashReporter::breadcrumb(format("animasi loading {}", player).c_str());
+	if (!CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(format("{}_Walk_01", player).c_str()))
+	{
+		auto base = format("Unit/Ninja/{}/{}", player, player);
+		auto fu = FileUtils::sharedFileUtils();
+		CrashReporter::breadcrumb(format("frame {}_Walk_01 kosong; plist={} pvr={} png={}", player,
+										 (int)fu->isFileExist((base + ".plist").c_str()),
+										 (int)fu->isFileExist((base + ".pvr.ccz").c_str()),
+										 (int)fu->isFileExist((base + ".png").c_str()))
+									  .c_str());
+	}
+	else
+		CrashReporter::breadcrumb(format("frame {} ada, membuat animasi", player).c_str());
 	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
