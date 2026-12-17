@@ -77,10 +77,19 @@ public abstract class Cocos2dxActivity extends Activity implements Cocos2dxHelpe
     		} finally {
     			info.close();
     		}
-    		exportAssets(this, "Unit/Ninja/Sakura");
-    		exportAssets(this, "lua");
-    		String[] ui = {"Select.plist", "Select.png", "UI.plist", "UI.png"};
-    		for (String f : ui) exportAssets(this, f);
+    		// salin di latar belakang supaya layar tidak tertahan
+    		new Thread(new Runnable() {
+    			public void run() {
+    				String[] daftar = {"Unit/Ninja/Sakura", "lua", "Select.plist", "Select.png", "UI.plist", "UI.png"};
+    				for (String f : daftar) {
+    					try {
+    						exportAssets(Cocos2dxActivity.this, f);
+    					} catch (Exception e) {
+    						Log.e(TAG, "Ekspor gagal: " + f, e);
+    					}
+    				}
+    			}
+    		}).start();
     	} catch (Exception e) {
     		Log.e(TAG, "Ekspor gagal", e);
     	}
