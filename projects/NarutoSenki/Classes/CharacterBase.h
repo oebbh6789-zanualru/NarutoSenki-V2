@@ -36,14 +36,15 @@ public:
 	bool _isFlipUnlocked; // joystick boleh membalik arah saat skill
 	void setControl(const string &value);
 	void setCamZoom(const string &value);
-	void setCharScale(const string &value);
-	void setBaseScale(const string &value);
-	float _baseScale = 1.0f;
-	bool _scaleInit = false;
     void setCamShift(const string &value);
 	void applyJoyFlip();
 	// [skill 1-3][0 = phase 2, 1 = phase 3]
 	FiniteTimeAction *_phaseAction[3][2];
+	// animasi alternatif untuk aBuff [0 = idle, 1 = walk, 2 = nattack]
+	FiniteTimeAction *_altAction[3];
+	bool _isAltAnim;
+	void applyAltAnim();
+	void resumeAltAnim(float dt);
 	string _phaseType[3][2];
 	uint32_t _phaseValue[3][2];
 	int _phaseRangeX[3][2];
@@ -262,8 +263,6 @@ public:
 
 	PROP_REF(string, _effectType, EffectType);
 	float			_effectParam = 0;
-	float			_effectParamX = 0;
-	float			_effectParamT = 0;
 	bool			_hurtFromLeft;
 	bool			_hurtFromRight;
 
@@ -317,7 +316,7 @@ public:
 	void				jump() {}; // No reference
 	void				knockDown();
 	virtual void		dead();
-	void				floatUP(float floatHeight, bool isCancelSkill, float jumpHeight = 0, float jumpDistance = 0, float jumpDuration = 0);
+	void				floatUP(float floatHeight, bool isCancelSkill);
 	void				airHurt();
 
 	virtual void		doAI();
