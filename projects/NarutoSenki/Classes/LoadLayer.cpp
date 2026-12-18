@@ -1,6 +1,9 @@
 #include "LoadLayer.h"
 #include "GameMode/GameModeImpl.h"
 #include "Utils/CrashReporter.hpp"
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+#include <dirent.h>
+#endif
 
 // Cek file lewat semua search path, termasuk folder luar (kartu SD)
 static bool fileAda(const string &p)
@@ -143,6 +146,28 @@ static vector<string> getExtraPlists(const string &name)
 			continue;
 		result.push_back(path);
 	}
+	// Cari juga di folder luar (search path berjalur penuh, aktif kalau ada aktif.txt)
+	for (const auto &root : FileUtils::sharedFileUtils()->getSearchPaths())
+	{
+		if (root.empty() || root[0] != '/')
+			continue;
+		DIR *d = opendir((string(root) + dir.c_str()).c_str());
+		if (d == nullptr)
+			continue;
+		while (dirent *e = readdir(d))
+		{
+			string file = e->d_name;
+			if (file.size() <= 6 || file.compare(file.size() - 6, 6, ".plist") != 0)
+				continue;
+			string path = string(dir.c_str()) + file;
+			if (path == mainPlist.c_str() || path == skillPlist.c_str())
+				continue;
+			if (std::find(result.begin(), result.end(), path) == result.end())
+				result.push_back(path);
+		}
+		closedir(d);
+	}
+	std::sort(result.begin(), result.end());
 #else
 	for (int n = 2;; ++n)
 	{
