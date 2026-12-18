@@ -1,5 +1,4 @@
 #include "CharacterBase.h"
-#include <unordered_map>
 #include "Core/Provider.hpp"
 #include "HudLayer.h"
 #include "GameLayer.h"
@@ -72,6 +71,9 @@ CharacterBase::CharacterBase()
 	for (int i = 0; i < 3; ++i)
 		_phaseAction[i][0] = _phaseAction[i][1] = nullptr;
 	_phase = 0;
+	for (int i = 0; i < 3; ++i)
+		_altAction[i] = nullptr;
+	_isAltAnim = false;
 	_isCanSkill2 = true;
 	_isCanSkill3 = true;
 	_isCanItem1 = true;
@@ -249,63 +251,8 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 	}
 }
 
-// Membaca <e type="setBaseScale"> dari XML Idle unit secara langsung (di-cache per nama).
-// Tidak bergantung pada kelas turunan atau pendaftaran karakter.
-static float readXmlBaseScale(const string &name)
-{
-	static std::unordered_map<string, float> cache;
-	auto found = cache.find(name);
-	if (found != cache.end())
-		return found->second;
-
-	float result = 0;
-	auto fileUtils = FileUtils::sharedFileUtils();
-	const char *dirs[] = {"Ninja", "Kuchiyose", "Kugutsu", "Guardian"};
-	for (auto dir : dirs)
-	{
-		string fpath = fileUtils->fullPathForFilename((string("Unit/") + dir + "/" + name + "/" + name + ".xml").c_str());
-		if (!fileUtils->isFileExist(fpath))
-			continue;
-
-		CCArray *anim = CCArray::create();
-		if (KTools::readXMLToArray(fpath, anim) && anim->count() > 0)
-		{
-			auto idle = (CCArray *)(anim->objectAtIndex(0)); // action pertama = Idle
-			auto frames = (CCArray *)(idle->objectAtIndex(1));
-			for (uint32_t i = 0; i < frames->count(); ++i)
-			{
-				auto dic = (CCDictionary *)(frames->objectAtIndex(i));
-				const string v(dic->valueForKey("setBaseScale")->m_sString);
-				if (!v.empty())
-				{
-					result = atof(v.c_str());
-					break;
-				}
-			}
-		}
-		break;
-	}
-	cache[name] = result;
-	return result;
-}
-
 void CharacterBase::update(float dt)
 {
-	if (!_scaleInit && !getName().empty())
-	{
-		_scaleInit = true;
-		float xmlScale = readXmlBaseScale(getName());
-		if (xmlScale > 0)
-		{
-			_baseScale = xmlScale;
-			setScale(xmlScale);
-		}
-		else if (_baseScale != 1.0f)
-		{
-			setScale(_baseScale);
-		}
-	}
-
 	if (_healBuffEffect)
 	{
 		_healBuffEffect->setPositionX(getContentSize().width / 2 + (_isFlipped ? 2 : -2));
@@ -1150,16 +1097,6 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					auto call = CallFunc::create(std::bind(&CharacterBase::setCamZoom, this, keyValue));
 					list.pushBack(call);
-				}
-				else if (key == "setScale")
-				{
-					auto call = CallFunc::create(std::bind(&CharacterBase::setCharScale, this, keyValue));
-					list.pushBack(call);
-				}
-				else if (key == "setBaseScale")
-				{
-					// dipasang saat XML dimuat, tidak menunggu animasi idle berjalan
-					setBaseScale(keyValue);
 				}
 				else if (key == "setCamera")
 				{
@@ -2317,39 +2254,6 @@ void CharacterBase::setCamZoom(const string &value)
 	}
 }
 
-void CharacterBase::setCharScale(const string &value)
-{
-	float scale = atof(value.c_str());
-	if (scale <= 0)
-		scale = _baseScale; // "0" = kembali ke skala bawaan
-
-	float duration = 0;
-	auto pos = value.find(',');
-	if (pos != string::npos)
-		duration = atof(value.c_str() + pos + 1);
-
-	stopActionByTag(0x5C41E); // hentikan scale sebelumnya
-	if (duration > 0)
-	{
-		auto act = ScaleTo::create(duration, scale);
-		act->setTag(0x5C41E);
-		runAction(act);
-	}
-	else
-	{
-		setScale(scale);
-	}
-}
-
-void CharacterBase::setBaseScale(const string &value)
-{
-	float scale = atof(value.c_str());
-	if (scale <= 0)
-		return;
-	_baseScale = scale;
-	setScale(scale);
-}
-
 void CharacterBase::setCamShift(const string &value)
 {
 	if (isPlayer())
@@ -2632,6 +2536,13 @@ void CharacterBase::setBuff(int buffValue)
 		_isVisable = false;
 		scheduleOnce(schedule_selector(CharacterBase::disableBuff), buffStayTime);
 	}
+	else if (_attackType == "aBuff")
+	{
+		// ganti animasi idle, walk, nattack selama buffStayTime detik
+		applyAltAnim();
+		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
+		scheduleOnce(schedule_selector(CharacterBase::resumeAltAnim), buffStayTime);
+	}
 	else if (_attackType == "GroupHeal" ||
 			 _attackType == "GroupBuff")
 	{
@@ -2643,8 +2554,33 @@ void CharacterBase::setBuff(int buffValue)
 		schedule(schedule_selector(CharacterBase::healBuff), 1);
 	}
 
-	if (isPlayer())
+	if (isPlayer() && _attackType != "aBuff")
 		getGameLayer()->getHudLayer()->setBuffDisplay(_attackType.c_str(), buffStayTime);
+}
+
+void CharacterBase::applyAltAnim()
+{
+	if (_altAction[0])
+		setIdleAction(_altAction[0]);
+	if (_altAction[1])
+		setWalkAction(_altAction[1]);
+	if (_altAction[2])
+		setNAttackAction(_altAction[2]);
+	_isAltAnim = true;
+}
+
+void CharacterBase::resumeAltAnim(float dt)
+{
+	if (!_isAltAnim)
+		return;
+
+	if (_altAction[0] && idleArray)
+		setIdleAction(createAnimation(idleArray, 5, true, false));
+	if (_altAction[1] && walkArray)
+		setWalkAction(createAnimation(walkArray, 10, true, false));
+	if (_altAction[2] && nattackArray)
+		setNAttackAction(createAnimation(nattackArray, 10, false, true));
+	_isAltAnim = false;
 }
 
 void CharacterBase::setBuffEffect(const string &type)
@@ -3257,8 +3193,6 @@ void CharacterBase::setClone(int cloneTime)
 	clone->setFlipX(_isFlipped);
 	clone->_isFlipped = _isFlipped;
 	clone->setSkillEffect("smk");
-	clone->_baseScale = _baseScale;
-	clone->setScale(getScale());
 	clone->idle();
 	getGameLayer()->_CharacterArray.push_back(clone);
 	getGameLayer()->addChild(clone, -clone->getPositionY());
