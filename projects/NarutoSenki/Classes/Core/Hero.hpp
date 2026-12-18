@@ -312,7 +312,14 @@ public:
 			CC_SAFE_RELEASE_NULL(_altAction[i]);
 		}
 		_isAltAnim = false;
+		_altArmor = false;
+		_altAtk = 0;
+		_altHeal = 0;
+		_altHealApplied = 0;
+		_altArmorApplied = false;
+		_altAtkApplied = 0;
 		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
+		unschedule(schedule_selector(CharacterBase::altHealTick));
 		for (uint32_t i = 13; i < animationArray->count(); ++i)
 		{
 			auto action = (CCArray *)(animationArray->objectAtIndex(i));
