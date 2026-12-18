@@ -41,6 +41,7 @@ public:
 		{
 			CC_SAFE_RELEASE(_phaseAction[i][0]);
 			CC_SAFE_RELEASE(_phaseAction[i][1]);
+			CC_SAFE_RELEASE(_altAction[i]);
 		}
 	}
 
@@ -308,7 +309,10 @@ public:
 		{
 			CC_SAFE_RELEASE_NULL(_phaseAction[i][0]);
 			CC_SAFE_RELEASE_NULL(_phaseAction[i][1]);
+			CC_SAFE_RELEASE_NULL(_altAction[i]);
 		}
+		_isAltAnim = false;
+		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
 		for (uint32_t i = 13; i < animationArray->count(); ++i)
 		{
 			auto action = (CCArray *)(animationArray->objectAtIndex(i));
@@ -316,15 +320,34 @@ public:
 
 			int skill = 0;
 			int phase = 0;
+			string alt;
 			for (uint32_t j = 0; j < data->count(); ++j)
 			{
 				auto dict = (CCDictionary *)(data->objectAtIndex(j));
+				string altValue = dict->valueForKey("alt")->getCString();
+				if (!altValue.empty())
+					alt = altValue;
 				int value = dict->valueForKey("skill")->intValue();
 				if (value > 0)
 					skill = value;
 				value = dict->valueForKey("phase")->intValue();
 				if (value > 0)
 					phase = value;
+			}
+			// animasi alternatif untuk aBuff, ditandai <p type="alt">idle/walk/nattack</p>
+			if (!alt.empty())
+			{
+				int a = alt == "idle" ? 0 : (alt == "walk" ? 1 : (alt == "nattack" ? 2 : -1));
+				if (a >= 0)
+				{
+					CC_SAFE_RELEASE_NULL(_altAction[a]);
+					auto arr = (CCArray *)(action->objectAtIndex(1));
+					_altAction[a] = a == 0 ? createAnimation(arr, 5, true, false)
+									: (a == 1 ? createAnimation(arr, 10, true, false)
+											  : createAnimation(arr, 10, false, true));
+					CC_SAFE_RETAIN(_altAction[a]);
+				}
+				continue;
 			}
 			if (skill < 1 || skill > 3 || phase < 2 || phase > 3)
 				continue;
