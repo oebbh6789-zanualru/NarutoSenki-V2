@@ -50,6 +50,14 @@ void Monster::setID(const string &name, Role role, Group group)
 
 	readData(tmpData, unitName, maxHP, tmpWidth, tmpHeight, tmpSpeed, tmpCombatPoint);
 
+	_autoChase = false;
+	for (uint32_t i = 0; i < tmpData->count(); ++i)
+	{
+		auto dict = (CCDictionary *)(tmpData->objectAtIndex(i));
+		if (dict->valueForKey("autoChase")->intValue() > 0)
+			_autoChase = true;
+	}
+
 	setMaxHPValue(maxHP, false);
 	setHPValue(maxHP, false);
 	setCKR(0);
@@ -291,6 +299,10 @@ void Monster::setAI(float dt)
 			charName == "ClayBird")
 		{
 			stepOn();
+		}
+		else if (_autoChase)
+		{
+			walk(Vec2(_isFlipped ? -1 : 1, 0));
 		}
 		else
 		{

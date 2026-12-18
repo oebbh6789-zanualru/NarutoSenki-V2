@@ -31,6 +31,7 @@ public:
 	// Skill 3 phase
 	int _phase;      // phase yang sedang keluar (1-3)
 	float _phaseTime; // batas waktu tekan (detik)
+	bool _autoChase = false; // XML Idle <p type="autoChase">1</p>: monster baru langsung jalan
 	float _joyX;      // arah analog kiri/kanan (diisi GameLayer)
 	void setSteer(int moveLength);
 	bool _isFlipUnlocked; // joystick boleh membalik arah saat skill
