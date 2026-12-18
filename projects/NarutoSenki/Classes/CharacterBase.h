@@ -43,6 +43,16 @@ public:
 	// animasi alternatif untuk aBuff [0 = idle, 1 = walk, 2 = nattack]
 	FiniteTimeAction *_altAction[3];
 	bool _isAltAnim;
+	// opsi aBuff dari <e type="setAltBuff">: armor (kebal knockback), atk (tambahan damage nattack), heal (HP per detik)
+	bool _altArmor;
+	int _altAtk;
+	int _altHeal;
+	int _altHealApplied;
+	bool _altArmorApplied;
+	bool _altPrevArmored;
+	int _altAtkApplied;
+	void setAltBuff(const string &value);
+	void altHealTick(float dt);
 	void applyAltAnim();
 	void resumeAltAnim(float dt);
 	string _phaseType[3][2];
@@ -263,6 +273,8 @@ public:
 
 	PROP_REF(string, _effectType, EffectType);
 	float			_effectParam = 0;
+	float			_effectParamX = 0;
+	float			_effectParamT = 0;
 	bool			_hurtFromLeft;
 	bool			_hurtFromRight;
 
@@ -316,7 +328,7 @@ public:
 	void				jump() {}; // No reference
 	void				knockDown();
 	virtual void		dead();
-	void				floatUP(float floatHeight, bool isCancelSkill);
+	void				floatUP(float floatHeight, bool isCancelSkill, float jumpHeight = 0, float jumpDistance = 0, float jumpDuration = 0);
 	void				airHurt();
 
 	virtual void		doAI();

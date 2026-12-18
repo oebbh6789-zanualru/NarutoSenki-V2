@@ -74,6 +74,13 @@ CharacterBase::CharacterBase()
 	for (int i = 0; i < 3; ++i)
 		_altAction[i] = nullptr;
 	_isAltAnim = false;
+	_altArmor = false;
+	_altAtk = 0;
+	_altHeal = 0;
+	_altHealApplied = 0;
+	_altArmorApplied = false;
+	_altPrevArmored = false;
+	_altAtkApplied = 0;
 	_isCanSkill2 = true;
 	_isCanSkill3 = true;
 	_isCanItem1 = true;
@@ -1166,6 +1173,11 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					int buffValue = dic->valueForKey(key)->intValue();
 					auto call = CallFunc::create(std::bind(&CharacterBase::setBuff, this, buffValue));
+					list.pushBack(call);
+				}
+				else if (key == "setAltBuff")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setAltBuff, this, keyValue));
 					list.pushBack(call);
 				}
 				else if (key == "setCommand")
@@ -2558,14 +2570,72 @@ void CharacterBase::setBuff(int buffValue)
 		getGameLayer()->getHudLayer()->setBuffDisplay(_attackType.c_str(), buffStayTime);
 }
 
+void CharacterBase::setAltBuff(const string &value)
+{
+	// format: "armor=1 atk=250 heal=3000" (dipisah spasi atau koma), yang tidak ditulis = nonaktif
+	_altArmor = false;
+	_altAtk = 0;
+	_altHeal = 0;
+
+	size_t pos = 0;
+	while (pos < value.size())
+	{
+		size_t end = value.find_first_of(" ,;", pos);
+		if (end == string::npos)
+			end = value.size();
+		string token = value.substr(pos, end - pos);
+		pos = end + 1;
+
+		size_t eq = token.find('=');
+		if (eq == string::npos)
+			continue;
+
+		string k = token.substr(0, eq);
+		int v = atoi(token.substr(eq + 1).c_str());
+		if (k == "armor")
+			_altArmor = v != 0;
+		else if (k == "atk")
+			_altAtk = v;
+		else if (k == "heal")
+			_altHeal = v;
+	}
+}
+
 void CharacterBase::applyAltAnim()
 {
+	// kalau buff masih aktif, buang efek lama dulu supaya tidak menumpuk
+	if (_isAltAnim)
+		resumeAltAnim(0);
+
 	if (_altAction[0])
 		setIdleAction(_altAction[0]);
 	if (_altAction[1])
 		setWalkAction(_altAction[1]);
 	if (_altAction[2])
 		setNAttackAction(_altAction[2]);
+
+	if (_altArmor)
+	{
+		_altPrevArmored = _isArmored;
+		_isArmored = true;
+		_altArmorApplied = true;
+	}
+	if (_altAtk)
+	{
+		setNAttackValue(getNAttackValue() + _altAtk);
+		_altAtkApplied = _altAtk;
+	}
+
+	if (_altHeal)
+	{
+		_altHealApplied = _altHeal;
+		schedule(schedule_selector(CharacterBase::altHealTick), 1);
+	}
+
+	// opsi hanya berlaku untuk satu kali pasang
+	_altArmor = false;
+	_altAtk = 0;
+	_altHeal = 0;
 	_isAltAnim = true;
 }
 
@@ -2580,7 +2650,31 @@ void CharacterBase::resumeAltAnim(float dt)
 		setWalkAction(createAnimation(walkArray, 10, true, false));
 	if (_altAction[2] && nattackArray)
 		setNAttackAction(createAnimation(nattackArray, 10, false, true));
+
+	if (_altAtkApplied)
+	{
+		setNAttackValue(getNAttackValue() - _altAtkApplied);
+		_altAtkApplied = 0;
+	}
+	if (_altArmorApplied)
+	{
+		_isArmored = _altPrevArmored;
+		_altArmorApplied = false;
+	}
+	if (_altHealApplied)
+	{
+		unschedule(schedule_selector(CharacterBase::altHealTick));
+		_altHealApplied = 0;
+	}
 	_isAltAnim = false;
+}
+
+void CharacterBase::altHealTick(float dt)
+{
+	if (_state == State::DEAD || !_altHealApplied)
+		return;
+
+	increaseHpAndUpdateUI(_altHealApplied);
 }
 
 void CharacterBase::setBuffEffect(const string &type)
