@@ -3685,7 +3685,10 @@ void CharacterBase::setMon(const string &monName)
 	else
 	{
 		_monsterArray.push_back(monster);
-		monster->doAI();
+		if (monster->_autoChase)
+			monster->attack(NAttack);
+		else
+			monster->doAI();
 	}
 
 	if (monName == "ItachiSusano")

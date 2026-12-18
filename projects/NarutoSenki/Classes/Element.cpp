@@ -300,10 +300,6 @@ void Monster::setAI(float dt)
 		{
 			stepOn();
 		}
-		else if (_autoChase)
-		{
-			walk(Vec2(_isFlipped ? -1 : 1, 0));
-		}
 		else
 		{
 			idle();
