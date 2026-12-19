@@ -316,6 +316,8 @@ public:
 		_altAtk = 0;
 		_altHeal = 0;
 		_altHealApplied = 0;
+		_altLock = 0;
+		_altLockApplied = 0;
 		_altArmorApplied = false;
 		_altAtkApplied = 0;
 		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
