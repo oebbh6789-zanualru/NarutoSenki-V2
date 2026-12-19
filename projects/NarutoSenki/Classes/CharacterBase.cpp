@@ -78,6 +78,8 @@ CharacterBase::CharacterBase()
 	_altAtk = 0;
 	_altHeal = 0;
 	_altHealApplied = 0;
+	_altLock = 0;
+	_altLockApplied = 0;
 	_altArmorApplied = false;
 	_altPrevArmored = false;
 	_altAtkApplied = 0;
@@ -2572,10 +2574,11 @@ void CharacterBase::setBuff(int buffValue)
 
 void CharacterBase::setAltBuff(const string &value)
 {
-	// format: "armor=1 atk=250 heal=3000" (dipisah spasi atau koma), yang tidak ditulis = nonaktif
+	// format: "armor=1 atk=250 heal=3000 lock=45" (dipisah spasi atau koma), yang tidak ditulis = nonaktif
 	_altArmor = false;
 	_altAtk = 0;
 	_altHeal = 0;
+	_altLock = 0;
 
 	size_t pos = 0;
 	while (pos < value.size())
@@ -2591,13 +2594,23 @@ void CharacterBase::setAltBuff(const string &value)
 			continue;
 
 		string k = token.substr(0, eq);
-		int v = atoi(token.substr(eq + 1).c_str());
+		string val = token.substr(eq + 1);
+		int v = atoi(val.c_str());
 		if (k == "armor")
 			_altArmor = v != 0;
 		else if (k == "atk")
 			_altAtk = v;
 		else if (k == "heal")
 			_altHeal = v;
+		else if (k == "lock")
+		{
+			// angka 1-5 = nomor skill yang dikunci, mis. lock=45
+			for (size_t n = 0; n < val.size(); ++n)
+			{
+				if (val[n] >= '1' && val[n] <= '5')
+					_altLock |= 1 << (val[n] - '1');
+			}
+		}
 	}
 }
 
@@ -2632,10 +2645,17 @@ void CharacterBase::applyAltAnim()
 		schedule(schedule_selector(CharacterBase::altHealTick), 1);
 	}
 
+	if (_altLock)
+	{
+		_altLockApplied = _altLock;
+		setAltLockButtons(_altLockApplied, true);
+	}
+
 	// opsi hanya berlaku untuk satu kali pasang
 	_altArmor = false;
 	_altAtk = 0;
 	_altHeal = 0;
+	_altLock = 0;
 	_isAltAnim = true;
 }
 
@@ -2666,7 +2686,55 @@ void CharacterBase::resumeAltAnim(float dt)
 		unschedule(schedule_selector(CharacterBase::altHealTick));
 		_altHealApplied = 0;
 	}
+	if (_altLockApplied)
+	{
+		setAltLockButtons(_altLockApplied, false);
+		_altLockApplied = 0;
+	}
 	_isAltAnim = false;
+}
+
+void CharacterBase::setAltLockButtons(int mask, bool isLock)
+{
+	if (!isPlayer())
+		return;
+
+	auto hud = getGameLayer()->getHudLayer();
+	if (mask & 1)
+	{
+		if (isLock)
+			hud->skill1Button->setLock();
+		else
+			hud->skill1Button->unLock();
+	}
+	if (mask & 2)
+	{
+		if (isLock)
+			hud->skill2Button->setLock();
+		else
+			hud->skill2Button->unLock();
+	}
+	if (mask & 4)
+	{
+		if (isLock)
+			hud->skill3Button->setLock();
+		else
+			hud->skill3Button->unLock();
+	}
+	if (mask & 8)
+	{
+		if (isLock)
+			hud->skill4Button->setLock();
+		else
+			hud->skill4Button->unLock();
+	}
+	if (mask & 16)
+	{
+		if (isLock)
+			hud->skill5Button->setLock();
+		else
+			hud->skill5Button->unLock();
+	}
 }
 
 void CharacterBase::altHealTick(float dt)
@@ -3998,6 +4066,14 @@ float CharacterBase::getHpPercent()
 
 void CharacterBase::attack(ABType type)
 {
+	// skill yang dikunci oleh aBuff (lock=...) tidak bisa dipakai
+	if (_altLockApplied)
+	{
+		int lockBit = type == SKILL1 ? 1 : (type == SKILL2 ? 2 : (type == SKILL3 ? 4 : (type == OUGIS1 ? 8 : (type == OUGIS2 ? 16 : 0))));
+		if (_altLockApplied & lockBit)
+			return;
+	}
+
 	if (isPlayer() && type == NAttack)
 	{
 		if (!getGameLayer()->getSkillFinish() && !_isOnlySkillLocked)

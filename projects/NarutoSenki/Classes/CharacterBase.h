@@ -44,16 +44,19 @@ public:
 	// animasi alternatif untuk aBuff [0 = idle, 1 = walk, 2 = nattack]
 	FiniteTimeAction *_altAction[3];
 	bool _isAltAnim;
-	// opsi aBuff dari <e type="setAltBuff">: armor (kebal knockback), atk (tambahan damage nattack), heal (HP per detik)
+	// opsi aBuff dari <e type="setAltBuff">: armor (kebal knockback), atk (tambahan damage nattack), heal (HP per detik), lock (skill yang dikunci, mis. lock=45)
 	bool _altArmor;
 	int _altAtk;
 	int _altHeal;
+	int _altLock;
+	int _altLockApplied;
 	int _altHealApplied;
 	bool _altArmorApplied;
 	bool _altPrevArmored;
 	int _altAtkApplied;
 	void setAltBuff(const string &value);
 	void altHealTick(float dt);
+	void setAltLockButtons(int mask, bool isLock);
 	void applyAltAnim();
 	void resumeAltAnim(float dt);
 	string _phaseType[3][2];
