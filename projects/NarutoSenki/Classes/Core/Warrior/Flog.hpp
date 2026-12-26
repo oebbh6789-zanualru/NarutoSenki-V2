@@ -8,6 +8,8 @@ public:
 	float _mainPosY = 0;
 	float _randomPosX = 0;
 	float _randomPosY = 0;
+	bool _isJungle = false; // creep jungle
+	Vec2 _home;				// tempat muncul
 #if COCOS2D_DEBUG
 	string _targetName;
 #endif
@@ -135,10 +137,61 @@ protected:
 		removeFromParent();
 	}
 
+	void jungleAI()
+	{
+		const float leash = 200; // jarak kejar maksimal dari tempat muncul
+
+		CharacterBase *target = nullptr;
+		if (getHP() < getMaxHP()) // baru mengejar setelah dipukul
+		{
+			float best = leash;
+			for (auto hero : getGameLayer()->_CharacterArray)
+			{
+				float d = hero->getPosition().getDistance(_home);
+				if (hero->getGroup() != getGroup() && hero->getState() != State::DEAD && hero->_isVisable && d < best)
+				{
+					best = d;
+					target = hero;
+				}
+			}
+		}
+
+		if (target)
+		{
+			Vec2 sp = target->getPosition() - getPosition();
+			if (abs(sp.x) > 40 || abs(sp.y) > 8)
+				walk(sp.getNormalized());
+			else
+			{
+				changeSide(sp);
+				attack(NAttack);
+			}
+			return;
+		}
+
+		// tidak ada target: pulang, lalu HP penuh lagi
+		Vec2 back = _home - getPosition();
+		if (back.getLength() > 8)
+			walk(back.getNormalized());
+		else
+		{
+			if (getState() == State::WALK)
+				idle();
+			if (getHP() < getMaxHP())
+				setHPValue(getMaxHP());
+		}
+	}
+
 	void setAI(float dt)
 	{
 		if (isFreeState())
 		{
+			if (_isJungle)
+			{
+				jungleAI();
+				return;
+			}
+
 			if (!_randomPosY)
 			{
 				_randomPosY = rand() % 8 + 4;
