@@ -1,3 +1,6 @@
+#include <chrono>
+#include <map>
+#include <set>
 #include "CharacterBase.h"
 #include <unordered_map>
 #include "Core/Provider.hpp"
@@ -1438,6 +1441,12 @@ void CharacterBase::setDamage(CharacterBase *attacker)
 	setDamage(attacker, attacker->_effectType, attacker->_attackValue, _isFlipped);
 }
 
+// creep jungle yang sedang hidup (diisi dari GameLayer.cpp)
+std::set<CharacterBase *> jungleCreeps;
+
+// buff jungle: karakter -> waktu habisnya
+static std::map<CharacterBase *, std::chrono::steady_clock::time_point> jungleBuffEnd;
+
 void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType, int attackValue, bool isFlipped)
 {
 	if (isTower())
@@ -1526,6 +1535,11 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 #if COCOS2D_DEBUG
 	Debug::PrintDamgeInfo(this, attacker, currentAttacker, attackValue, realValue, effectType);
 #endif
+	// buff jungle: damage +30%
+	auto buff = jungleBuffEnd.find(currentAttacker);
+	if (buff != jungleBuffEnd.end() && std::chrono::steady_clock::now() < buff->second)
+		realValue += realValue * 30 / 100;
+
 	setHPValue(getHP() <= realValue ? 0 : getHP() - realValue);
 
 	if (isClone() && _master && !_master->_isControlled)
@@ -4924,6 +4938,22 @@ void CharacterBase::dead()
 {
 	CrashReporter::note("karakter mati: " + getName());
 	getGameModeHandler()->onCharacterDead(this);
+
+	jungleBuffEnd.erase(this); // buff hilang saat mati
+
+	// buff jungle: bunuh creep jungle dapat gold dan buff
+	if (jungleCreeps.erase(this) > 0 && _slayer)
+	{
+		CharacterBase *killer = _slayer->_master ? _slayer->_master : _slayer;
+		if (killer->isPlayerOrCom())
+		{
+			const int jungleGold = 100; // ubah nilainya di sini
+			killer->addCoin(jungleGold);
+			jungleBuffEnd[killer] = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+			if (killer->isPlayer())
+				setCoinDisplay(jungleGold);
+		}
+	}
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");
 
 	_isHitOne = false;

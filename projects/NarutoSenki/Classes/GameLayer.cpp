@@ -1,3 +1,4 @@
+#include <set>
 #include "Defines.h"
 #include "CharacterBase.h"
 #include "GameLayer.h"
@@ -12,6 +13,7 @@
 #include "Systems/SessionState.hpp"
 
 GameLayer *_gLayer = nullptr;
+extern std::set<CharacterBase *> jungleCreeps; // ada di CharacterBase.cpp
 bool _isFullScreen = false;
 
 void BattleRuntimeSystem::onGameStart(GameLayer *layer, bool skipInitFlogs, float flogSpawnDuration) const
@@ -429,6 +431,35 @@ void GameLayer::addFlog(float dt)
 	int i;
 	Flog *flog;
 	float mainPosY;
+
+	// 4 creep jungle: gabungan 2 posisi X dan 2 posisi Y
+	const float creepX[2] = {32 * 32, 64 * 32};
+	const float creepY[2] = {1 * 32, 5 * 32};
+	for (int n = 0; n < 4; n++)
+	{
+		Vec2 home(creepX[n % 2], creepY[n / 2]);
+
+		bool alive = false;
+		for (auto c : jungleCreeps)
+			if (static_cast<Flog *>(c)->_home == home)
+				alive = true;
+		if (alive)
+			continue;
+
+		bool isKonoha = playerGroup == Group::Konoha;
+		auto creep = Flog::create();
+		creep->setID(isKonoha ? aName : kName, Role::Flog, isKonoha ? Group::Akatsuki : Group::Konoha);
+		creep->_mainPosY = home.y;
+		creep->_home = home;
+		creep->_isJungle = true;
+		creep->setPosition(home);
+		creep->setScale(1.5f);
+		creep->setHPbar();
+		creep->idle();
+		creep->doAI();
+		addChild(creep, -int(home.y));
+		jungleCreeps.insert(creep);
+	}
 	for (i = 0; i < kFlogCount; i++)
 	{
 		flog = Flog::create();
@@ -871,6 +902,7 @@ void GameLayer::onLeft()
 	_TowerArray.clear();
 	_KonohaFlogArray.clear();
 	_AkatsukiFlogArray.clear();
+	jungleCreeps.clear();
 
 	removeSprites("UI.plist");
 	removeSprites("Map.plist");
