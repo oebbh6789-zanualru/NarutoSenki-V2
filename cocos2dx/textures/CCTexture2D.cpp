@@ -724,7 +724,7 @@ bool CCTexture2D::initWithPVRFile(const char* file)
         m_uPixelsWide = pvr->getWidth();
         m_uPixelsHigh = pvr->getHeight();
         m_tContentSize = CCSizeMake((float)m_uPixelsWide, (float)m_uPixelsHigh);
-        m_bHasPremultipliedAlpha = PVRHaveAlphaPremultiplied_;
+        m_bHasPremultipliedAlpha = false; // pvr.ccz dari converter: alpha biasa (straight)
 
         // ASTC dari converter biasa (web) berisi alpha biasa (straight), bukan premultiplied.
         // Jika ASTC dibuat dengan -pp-premultiply, tambahkan "_pm" pada nama file (mis. Efek_pm.astc).
