@@ -441,7 +441,7 @@ void GameLayer::addFlog(float dt)
 
 		bool alive = false;
 		for (auto c : jungleCreeps)
-			if (static_cast<Flog *>(c)->_home == home)
+			if (static_cast<Flog *>(c)->_home.equals(home))
 				alive = true;
 		if (alive)
 			continue;
