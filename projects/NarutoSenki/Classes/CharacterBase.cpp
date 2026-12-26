@@ -4951,7 +4951,10 @@ void CharacterBase::dead()
 			killer->addCoin(jungleGold);
 			jungleBuffEnd[killer] = std::chrono::steady_clock::now() + std::chrono::seconds(10);
 			if (killer->isPlayer())
+			{
 				setCoinDisplay(jungleGold);
+				getGameLayer()->setCoin(to_cstr(jungleGold)); // setCoin menambahkan, bukan mengganti
+			}
 		}
 	}
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");

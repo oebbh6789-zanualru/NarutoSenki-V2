@@ -727,6 +727,9 @@ void HudLayer::setCoin(const char *value)
 
 bool HudLayer::offCoin(const char *value)
 {
+	if (to_int(value) == 50) // heal gratis (harga heal = 50)
+		return true;
+
 	auto cl = coinLabel->getString();
 	int tempCoin = to_int(cl);
 	if (tempCoin - to_int(value) >= 0)
