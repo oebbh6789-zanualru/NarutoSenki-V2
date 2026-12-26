@@ -1,4 +1,5 @@
 #include <set>
+#include "Utils/CrashReporter.hpp"
 #include "Defines.h"
 #include "CharacterBase.h"
 #include "GameLayer.h"
@@ -13,6 +14,7 @@
 #include "Systems/SessionState.hpp"
 
 GameLayer *_gLayer = nullptr;
+static bool creepSpriteLoaded = false;
 extern std::set<CharacterBase *> jungleCreeps; // ada di CharacterBase.cpp
 bool _isFullScreen = false;
 
@@ -435,6 +437,17 @@ void GameLayer::addFlog(float dt)
 	// 4 creep jungle: gabungan 2 posisi X dan 2 posisi Y
 	const float creepX[2] = {32 * 32, 64 * 32};
 	const float creepY[2] = {1 * 32, 5 * 32};
+
+	// pakai sprite Creep kalau xml dan plist-nya ada, kalau tidak pinjam flog lawan
+	auto files = FileUtils::sharedFileUtils();
+	bool hasCreep = files->isFileExist(files->fullPathForFilename("Unit/Flog/Creep.xml")) &&
+					files->isFileExist(files->fullPathForFilename("Unit/Flog/Creep.plist"));
+	if (hasCreep)
+	{
+		addSprites("Unit/Flog/Creep.plist");
+		creepSpriteLoaded = true;
+	}
+
 	for (int n = 0; n < 4; n++)
 	{
 		Vec2 home(creepX[n % 2], creepY[n / 2]);
@@ -448,7 +461,7 @@ void GameLayer::addFlog(float dt)
 
 		bool isKonoha = playerGroup == Group::Konoha;
 		auto creep = Flog::create();
-		creep->setID(isKonoha ? aName : kName, Role::Flog, isKonoha ? Group::Akatsuki : Group::Konoha);
+		creep->setID(hasCreep ? "Creep" : (isKonoha ? aName : kName), Role::Flog, isKonoha ? Group::Akatsuki : Group::Konoha);
 		creep->_mainPosY = home.y;
 		creep->_home = home;
 		creep->_isJungle = true;
@@ -840,6 +853,7 @@ void GameLayer::onGear()
 
 void GameLayer::onGameOver(bool isWin)
 {
+	CrashReporter::note("akhir match: 1 mulai game over");
 	removeKeyEventHandler();
 
 	if (_isPause)
@@ -862,8 +876,10 @@ void GameLayer::onGameOver(bool isWin)
 	visit();
 	snapshoot->end();
 
+	CrashReporter::note("akhir match: 2 proses hasil");
 	getGameModeHandler()->Internal_GameOver();
 
+	CrashReporter::note("akhir match: 3 buka layar result");
 	Scene *pscene = Scene::create();
 	GameOver *layer = GameOver::create(snapshoot);
 	layer->setWin(isWin);
@@ -873,6 +889,7 @@ void GameLayer::onGameOver(bool isWin)
 
 void GameLayer::onLeft()
 {
+	CrashReporter::note("akhir match: 4 keluar dari match");
 	CCNotificationCenter::sharedNotificationCenter()->purgeNotificationCenter();
 
 	CCArray *childArray = getChildren();
@@ -884,6 +901,7 @@ void GameLayer::onLeft()
 		ac->unscheduleAllSelectors();
 	}
 
+	CrashReporter::note("akhir match: 5 lepas gambar karakter");
 	LoadLayer::unloadAllCharsIMG(_CharacterArray);
 	removeSprites(format("Unit/Tower/Tower{}.plist", mapId));
 
@@ -898,17 +916,27 @@ void GameLayer::onLeft()
 	KTools::prepareFileOGG("Effect", true);
 	KTools::prepareFileOGG("Ougis", true);
 
+	CrashReporter::note("akhir match: 6 kosongkan daftar unit");
 	_CharacterArray.clear();
 	_TowerArray.clear();
 	_KonohaFlogArray.clear();
 	_AkatsukiFlogArray.clear();
 	jungleCreeps.clear();
+	CrashReporter::note("akhir match: 7 lepas sprite creep");
+	if (creepSpriteLoaded)
+	{
+		removeSprites("Unit/Flog/Creep.plist");
+		creepSpriteLoaded = false;
+	}
 
+	CrashReporter::note("akhir match: 8 lepas UI dan peta");
 	removeSprites("UI.plist");
 	removeSprites("Map.plist");
 
+	CrashReporter::note("akhir match: 9 matikan audio");
 	SimpleAudioEngine::sharedEngine()->end();
 
+	CrashReporter::note("akhir match: 10 kembali ke menu");
 	lua_call_func(UiFlowKeys::kOnGameOver);
 }
 
