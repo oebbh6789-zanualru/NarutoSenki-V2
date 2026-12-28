@@ -380,6 +380,7 @@ public:
 	void				disableGear3(float dt);
 
 	bool				setGear(GearType type);
+	bool sellGear(GearType type);
 	void				useGear(GearType type);
 
 	void				setCoinDisplay(int num);
