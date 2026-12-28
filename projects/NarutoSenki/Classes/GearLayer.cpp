@@ -3,6 +3,12 @@
 #include "HudLayer.h"
 #include "Core/Hero.hpp"
 
+// Ganti dengan nama dan efek item aslimu (urutan sama dengan gear_00 - gear_08)
+static const char *kGearText[9] = {
+	"Item 1\nEfek item 1", "Item 2\nEfek item 2", "Item 3\nEfek item 3",
+	"Item 4\nEfek item 4", "Item 5\nEfek item 5", "Item 6\nEfek item 6",
+	"Item 7\nEfek item 7", "Item 8\nEfek item 8", "Item 9\nEfek item 9"};
+
 /*----------------------
 init GearButton ;
 ----------------------*/
@@ -86,8 +92,7 @@ void GearButton::click()
 		_delegate->currentGear = _gearType;
 	}
 
-	auto frame = getSpriteFrame("gearDetail_{:02d}.png", (int)_gearType);
-	_delegate->gearDetail->setDisplayFrame(frame);
+	_delegate->gearDetail->setString(kGearText[(int)_gearType]);
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX) || (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 	auto icon = getSpriteFrame("gear_{:02d}.png", (int)_gearType);
@@ -276,7 +281,7 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	_screwLayer->screwBar->setPosition(Vec2(gears_bg->getPositionX() + 25, 126));
 	addChild(_screwLayer->screwBar, 600);
 
-	gearDetail = Sprite::createWithSpriteFrameName("gearDetail_00.png");
+	gearDetail = CCLabelTTF::create(kGearText[0], "Arial", 12, CCSize(100, 0), kCCTextAlignmentCenter);
 	gearDetail->setAnchorPoint(Vec2(0.5f, 1));
 	gearDetail->setPosition(Vec2(gears_bg->getPositionX() + gears_bg->getContentSize().width / 2 - 54, 210));
 	addChild(gearDetail, 600);
@@ -288,9 +293,10 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	addChild(gearBigIcon, 600);
 #endif
 
-	MenuItem *buy_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("gearBuy_btn.png"),
-											   Sprite::createWithSpriteFrameName("gearBuy_btn2.png"), this, menu_selector(GearLayer::onGearBuy));
-	Menu *gearMenu = Menu::create(buy_btn, nullptr);
+	CCMenuItemLabel *buy_btn = CCMenuItemLabel::create(CCLabelTTF::create("BELI", "Arial", 18), this, menu_selector(GearLayer::onGearBuy));
+	CCMenuItemLabel *sell_btn = CCMenuItemLabel::create(CCLabelTTF::create("JUAL", "Arial", 18), this, menu_selector(GearLayer::onGearSell));
+	sell_btn->setPosition(Vec2(0, 24));
+	Menu *gearMenu = Menu::create(buy_btn, sell_btn, nullptr);
 	gearMenu->setPosition(Vec2(gears_bg->getPositionX() + 78, 65));
 	addChild(gearMenu, 600);
 	clipper->setPosition(Vec2(gears_bg->getPositionX() - gears_bg->getContentSize().width / 2 + 4, 85));
@@ -329,33 +335,48 @@ void GearLayer::onGearBuy(Ref *sender)
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
 	}
 
+	// cegah beli item yang sama dua kali
+	for (auto gear : getGameLayer()->currentPlayer->getGearArray())
+	{
+		if (gear == currentGear)
+			return;
+	}
+
 	if (getGameLayer()->currentPlayer->setGear(currentGear))
 	{
 		updatePlayerGear();
 	}
 }
 
+void GearLayer::onGearSell(Ref *sender)
+{
+	if (getGameLayer()->currentPlayer->sellGear(currentGear))
+	{
+		if (UserDefault::sharedUserDefault()->getBoolForKey("isVoice"))
+			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
+		updatePlayerGear();
+		getGameLayer()->getHudLayer()->updateGears();
+	}
+}
+
 void GearLayer::updatePlayerGear()
 {
-	if (getGameLayer()->currentPlayer->getGearArray().size() > 0)
+	if (currentGear_layer != nullptr)
+		currentGear_layer->removeFromParent();
+	currentGear_layer = Layer::create();
+	currentGear_layer->setAnchorPoint(Vec2(0, 0));
+	int i = 0;
+	for (auto gear : getGameLayer()->currentPlayer->getGearArray())
 	{
-		if (currentGear_layer != nullptr)
-			currentGear_layer->removeFromParent();
-		currentGear_layer = Layer::create();
-		currentGear_layer->setAnchorPoint(Vec2(0, 0));
-		int i = 0;
-		for (auto gear : getGameLayer()->currentPlayer->getGearArray())
-		{
-			GearButton *btn = GearButton::create("");
-			btn->setBtnType(gear, GearButtonType::Sell, false);
-			btn->setPositionX(13 + i * 34);
-			btn->setDelegate(this);
-			currentGear_layer->addChild(btn);
-			i++;
-		}
-		currentGear_layer->setPosition(Vec2(gears_bg->getPositionX() - gears_bg->getContentSize().width / 2 + 8, 64));
-		addChild(currentGear_layer, 800);
+		GearButton *btn = GearButton::create("");
+		btn->setBtnType(gear, GearButtonType::Sell, false);
+		btn->setPositionX(13 + i * 34);
+		btn->setDelegate(this);
+		currentGear_layer->addChild(btn);
+		i++;
 	}
+	currentGear_layer->setPosition(Vec2(gears_bg->getPositionX() - gears_bg->getContentSize().width / 2 + 8, 64));
+	addChild(currentGear_layer, 800);
 
 	coinLabel->setString(to_cstr(getGameLayer()->currentPlayer->getCoin()));
 	updateGearList();
@@ -398,8 +419,7 @@ void GearLayer::updateGearList()
 		if (currentGear == GearType::None && !isBuyed)
 		{
 			currentGear = GearType(i);
-			auto frame = getSpriteFrame("gearDetail_{:02d}.png", i);
-			gearDetail->setDisplayFrame(frame);
+			gearDetail->setString(kGearText[i]);
 		}
 
 		btn->setPosition(Vec2(6 + column * 46, -row * 60));

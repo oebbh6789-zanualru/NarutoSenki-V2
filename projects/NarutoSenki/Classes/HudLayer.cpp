@@ -381,7 +381,7 @@ void HudLayer::initHeroInterface()
 
 	item1Button->setDelegate(this);
 	item1Button->setABType(Item1);
-	item1Button->_cost = "50";
+	item1Button->_cost = "20";
 	uiBatch->addChild(item1Button);
 
 	// init Item
@@ -559,6 +559,36 @@ void HudLayer::addMapIcon()
 
 void HudLayer::updateGears()
 {
+	// kalau ada item yang dijual, buat ulang tombol gear dari awal
+	bool sold = false;
+	for (auto btn : {gear1Button, gear2Button, gear3Button})
+	{
+		if (!btn || btn->_gearType == GearType::None)
+			continue;
+		bool owned = false;
+		for (auto gear : getGameLayer()->currentPlayer->getGearArray())
+		{
+			if (gear == btn->_gearType)
+				owned = true;
+		}
+		if (!owned)
+			sold = true;
+	}
+	if (sold)
+	{
+		gear1Button->removeFromParent();
+		gear2Button->removeFromParent();
+		gear3Button->removeFromParent();
+		gear1Button = gear2Button = gear3Button = nullptr;
+
+		for (auto btn : {getItem2Button(), getItem3Button(), getItem4Button()})
+		{
+			btn->_gearType = GearType::None;
+			btn->_isLock = true;
+			btn->setVisible(false);
+		}
+	}
+
 	if (!gear1Button && !gear2Button && !gear3Button)
 	{
 		gear1Button = ActionButton::create("gearbg.png");
@@ -591,7 +621,8 @@ void HudLayer::updateGears()
 		gear3Button->setMarkSprite("gear_freeze.png");
 		addChild(gear3Button, 200);
 
-		return;
+		if (!sold)
+			return;
 	}
 
 	int i = 0;
@@ -727,7 +758,7 @@ void HudLayer::setCoin(const char *value)
 
 bool HudLayer::offCoin(const char *value)
 {
-	if (to_int(value) == 50) // heal gratis (harga heal = 50)
+	if (to_int(value) == 0) // gratis
 		return true;
 
 	auto cl = coinLabel->getString();

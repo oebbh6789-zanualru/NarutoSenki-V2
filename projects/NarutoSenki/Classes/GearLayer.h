@@ -22,7 +22,7 @@ public:
 	Layer *currentGear_layer = nullptr;
 	CCLabelBMFont *coinLabel = nullptr;
 
-	Sprite *gearDetail = nullptr;
+	CCLabelTTF *gearDetail = nullptr;
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX) || (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 	Sprite *gearBigIcon;
 #endif
@@ -39,6 +39,7 @@ public:
 private:
 	void onResume(Ref *sender);
 	void onGearBuy(Ref *sender);
+	void onGearSell(Ref *sender);
 };
 
 class GearButton : public Sprite, public CCTouchDelegate

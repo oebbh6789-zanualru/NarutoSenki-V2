@@ -1815,12 +1815,12 @@ void CharacterBase::setItem(ABType type)
 	{
 		if (_isAI)
 		{
-			getGameLayer()->getHudLayer()->offCoin(to_cstr(50));
+			getGameLayer()->getHudLayer()->offCoin(to_cstr(20));
 		}
 	}
 	else
 	{
-		minusCoin(50);
+		minusCoin(20);
 	}
 	scheduleOnce(schedule_selector(Hero::enableItem1), 5.0f);
 
@@ -1917,6 +1917,83 @@ bool CharacterBase::setGear(GearType type)
 	{
 		return false;
 	}
+}
+
+bool CharacterBase::sellGear(GearType type)
+{
+	auto &gears = getGearArray();
+	auto it = std::find(gears.begin(), gears.end(), type);
+	if (it == gears.end())
+		return false;
+	gears.erase(it);
+
+	switch (type)
+	{
+	case GearType::Gear00:
+		unschedule(schedule_selector(CharacterBase::enableGear00));
+		_isCanGear00 = false;
+		break;
+	case GearType::Gear01:
+		gearCKRValue = 0;
+		break;
+	case GearType::Gear02:
+		isAttackGainCKR = false;
+		break;
+	case GearType::Gear03:
+		unschedule(schedule_selector(CharacterBase::enableGear03));
+		_isCanGear03 = false;
+		break;
+	case GearType::Gear04:
+		if (hasTempAttackValue1())
+			setTempAttackValue1(getTempAttackValue1() - 160);
+		setNAttackValue(getNAttackValue() - 160);
+		hasArmorBroken = false;
+		break;
+	case GearType::Gear05:
+		isGearCD = false;
+		_sAttackCD1 += 5;
+		_sAttackCD2 += 5;
+		_sAttackCD3 += 5;
+		if (isPlayer())
+		{
+			auto hud = getGameLayer()->getHudLayer();
+			hud->skill1Button->setCD(_sAttackCD1 * 1000);
+			hud->skill2Button->setCD(_sAttackCD2 * 1000);
+			hud->skill3Button->setCD(_sAttackCD3 * 1000);
+			hud->skill1Button->_isColdChanged = true;
+			hud->skill2Button->_isColdChanged = true;
+			hud->skill3Button->_isColdChanged = true;
+		}
+		break;
+	case GearType::Gear06:
+		unschedule(schedule_selector(CharacterBase::enableGear06));
+		_isCanGear06 = false;
+		break;
+	case GearType::Gear07:
+		gearRecoverValue = 0;
+		if (isPlayer())
+		{
+			auto item = getGameLayer()->getHudLayer()->item1Button;
+			item->setCD(getGameLayer()->_isHardCoreGame ? 5000 : 3000);
+			item->_isColdChanged = true;
+		}
+		break;
+	case GearType::Gear08:
+		setMaxHPValue(getMaxHP() - 6000);
+		if (getHP() > getMaxHP())
+			setHPValue(getMaxHP());
+		hasArmor = false;
+		break;
+	default:
+		break;
+	}
+
+	// uang kembali 50% dari harga beli
+	int refund = (static_cast<uint32_t>(type) % 3 == 0) ? 250 : 500;
+	addCoin(refund);
+	if (isPlayer())
+		getGameLayer()->setCoin(to_cstr(refund));
+	return true;
 }
 
 void CharacterBase::useGear(GearType type)
@@ -4947,7 +5024,7 @@ void CharacterBase::dead()
 		CharacterBase *killer = _slayer->_master ? _slayer->_master : _slayer;
 		if (killer->isPlayerOrCom())
 		{
-			const int jungleGold = 100; // ubah nilainya di sini
+			const int jungleGold = 90; // ubah nilainya di sini
 			killer->addCoin(jungleGold);
 			jungleBuffEnd[killer] = std::chrono::steady_clock::now() + std::chrono::seconds(10);
 			if (killer->isPlayer())
@@ -5621,7 +5698,7 @@ bool CharacterBase::stepBack2()
 // [For AI] 检查角色是否需要使用【拉面】回血，若血量低于界限，则返回true
 bool CharacterBase::checkRetri()
 {
-	if (_isCanItem1 && getCoin() >= 50)
+	if (_isCanItem1 && getCoin() >= 20)
 	{
 		if (getGameLayer()->_isHardCoreGame)
 		{
