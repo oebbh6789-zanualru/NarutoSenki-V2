@@ -22,6 +22,9 @@ bool GearButton::init(const char *szImage)
 
 	setAnchorPoint(Vec2(0, 0));
 
+	_isBuyed = false;
+	soIcon = nullptr;
+
 	return true;
 }
 
@@ -40,6 +43,9 @@ void GearButton::onExit()
 CCRect GearButton::getRect()
 {
 	CCSize size = getContentSize();
+	// ikon item yang dimiliki tidak punya ukuran, jadi beri area sentuh sendiri
+	if (size.width == 0)
+		return CCRect(-17, -17, 34, 34);
 	return CCRect(0, 0, size.width, size.height);
 }
 
