@@ -19,6 +19,176 @@ int Cheats = 0;
 bool enableCustomSelect = false;
 
 /*----------------------
+Galeri: gambar Resources/Gallery/1.png, 2.png, dst
+----------------------*/
+
+class GalleryLayer : public CCLayer
+{
+public:
+	static GalleryLayer *create()
+	{
+		auto layer = new GalleryLayer();
+		if (layer && layer->init())
+		{
+			layer->autorelease();
+			return layer;
+		}
+		delete layer;
+		return nullptr;
+	}
+
+	bool init()
+	{
+		if (!CCLayer::init())
+			return false;
+
+		_index = 1;
+		_total = 0;
+		_image = nullptr;
+		CCSize win = Director::sharedDirector()->getWinSize();
+
+		addChild(CCLayerColor::create(ccc4(0, 0, 0, 235)), 0);
+
+		while (true)
+		{
+			auto path = CCFileUtils::sharedFileUtils()->fullPathForFilename(CCString::createWithFormat("Gallery/%d.png", _total + 1)->getCString());
+			if (!CCFileUtils::sharedFileUtils()->isFileExist(path.c_str()))
+				break;
+			_total++;
+		}
+
+		addText("<", 40, ccp(25, win.height / 2));
+		addText(">", 40, ccp(win.width - 25, win.height / 2));
+		addText("KEMBALI", 18, ccp(win.width - 55, win.height - 20));
+
+		_info = CCLabelTTF::create("", "Arial", 14);
+		_info->setPosition(ccp(win.width / 2, 15));
+		addChild(_info, 2);
+
+		loadXml();
+		showImage();
+		return true;
+	}
+
+	void onEnter()
+	{
+		CCLayer::onEnter();
+		// prioritas tinggi supaya tombol menu di belakang tidak ikut tertekan
+		Director::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this, -200, true);
+	}
+
+	void onExit()
+	{
+		Director::sharedDirector()->getTouchDispatcher()->removeDelegate(this);
+		CCLayer::onExit();
+	}
+
+	bool ccTouchBegan(Touch *touch, Event *event)
+	{
+		return true;
+	}
+
+	void ccTouchEnded(Touch *touch, Event *event)
+	{
+		CCSize win = Director::sharedDirector()->getWinSize();
+		auto pos = touch->getLocation();
+
+		if (pos.y > win.height - 45 && pos.x > win.width - 120)
+		{
+			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
+			removeFromParentAndCleanup(true);
+			return;
+		}
+
+		if (_total == 0)
+			return;
+
+		if (pos.x < win.width / 3)
+			_index = _index > 1 ? _index - 1 : _total;
+		else if (pos.x > win.width * 2 / 3)
+			_index = _index < _total ? _index + 1 : 1;
+		else
+			return;
+
+		SimpleAudioEngine::sharedEngine()->playEffect(SELECT_SOUND);
+		showImage();
+	}
+
+private:
+	int _index;
+	int _total;
+	Sprite *_image;
+	CCLabelTTF *_info;
+	std::string _xml;
+
+	void loadXml()
+	{
+		auto utils = CCFileUtils::sharedFileUtils();
+		std::string path = utils->fullPathForFilename("Gallery/gallery.xml");
+		if (!utils->isFileExist(path.c_str()))
+			return;
+		unsigned long size = 0;
+		unsigned char *data = utils->getFileData(path.c_str(), "rb", &size);
+		if (data)
+		{
+			_xml.assign((const char *)data, size);
+			delete[] data;
+		}
+	}
+
+	// ambil nilai scale dari satu tag yang diawali "head"
+	float readScale(const std::string &head, float fallback)
+	{
+		size_t start = _xml.find(head);
+		if (start == std::string::npos)
+			return fallback;
+		size_t end = _xml.find('>', start);
+		size_t at = _xml.find("scale=\"", start);
+		if (at == std::string::npos || at > end)
+			return fallback;
+		float value = (float)atof(_xml.c_str() + at + 7);
+		return value > 0 ? value : fallback;
+	}
+
+	void addText(const char *text, int size, CCPoint pos)
+	{
+		auto label = CCLabelTTF::create(text, "Arial", size);
+		label->setPosition(pos);
+		addChild(label, 2);
+	}
+
+	void showImage()
+	{
+		if (_total == 0)
+		{
+			_info->setString("Belum ada gambar di folder Gallery");
+			return;
+		}
+
+		if (_image)
+		{
+			auto oldTexture = _image->getTexture();
+			_image->removeFromParentAndCleanup(true);
+			// lepas gambar sebelumnya supaya RAM tidak menumpuk
+			CCTextureCache::sharedTextureCache()->removeTexture(oldTexture);
+		}
+
+		CCSize win = Director::sharedDirector()->getWinSize();
+		_image = Sprite::create(CCString::createWithFormat("Gallery/%d.png", _index)->getCString());
+		if (_image)
+		{
+			CCSize size = _image->getContentSize();
+			float scale = readScale("<gallery", 1.0f);
+			scale = readScale(CCString::createWithFormat("<image id=\"%d\"", _index)->getCString(), scale);
+			_image->setScale(MIN((win.width - 100) / size.width, (win.height - 60) / size.height) * scale);
+			_image->setPosition(ccp(win.width / 2, win.height / 2));
+			addChild(_image, 1);
+		}
+		_info->setString(CCString::createWithFormat("%d / %d", _index, _total)->getCString());
+	}
+};
+
+/*----------------------
 init MenuButton ;
 ----------------------*/
 
@@ -137,7 +307,7 @@ void MenuButton::ccTouchEnded(Touch *touch, Event *event)
 			break;
 		case MenuButtonType::Custom:
 			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
-			// TODO
+			_startMenu->addChild(GalleryLayer::create(), 6000);
 			break;
 		case MenuButtonType::HardCore:
 			SimpleAudioEngine::sharedEngine()->playEffect(SELECT_SOUND);
