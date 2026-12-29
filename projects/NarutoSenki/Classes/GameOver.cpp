@@ -2,6 +2,21 @@
 #include "GameLayer.h"
 #include "Core/Hero.hpp"
 #include "GameMode/GameModeImpl.h"
+#include "Utils/CrashReporter.hpp"
+
+// Laporan gambar yang tidak ditemukan di layar result
+static std::string gambarHilang;
+
+static Sprite *gambar(const std::string &nama)
+{
+	CrashReporter::breadcrumb(("akhir match: result gambar " + nama).c_str());
+	if (!SpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(nama.c_str()))
+	{
+		gambarHilang += nama + "\n";
+		return Sprite::create(); // kosong, supaya game tidak mati
+	}
+	return Sprite::createWithSpriteFrameName(nama.c_str());
+}
 
 GameOver::GameOver()
 {
@@ -11,6 +26,7 @@ GameOver::GameOver()
 
 GameOver::~GameOver()
 {
+	CrashReporter::breadcrumb("akhir match: result dilepas");
 	AnimationCache::purgeSharedAnimationCache();
 	SpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
 	TextureCache::sharedTextureCache()->removeUnusedTextures();
@@ -20,6 +36,7 @@ bool GameOver::init(RenderTexture *snapshoot)
 {
 	RETURN_FALSE_IF(!Layer::init());
 
+	CrashReporter::breadcrumb("akhir match: result init");
 	SimpleAudioEngine::sharedEngine()->stopAllEffects();
 	SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
 
@@ -44,12 +61,12 @@ bool GameOver::init(RenderTexture *snapshoot)
 	FULL_SCREEN_SPRITE(menu_bar_t);
 	addChild(menu_bar_t, 2);
 
-	auto result_title = Sprite::createWithSpriteFrameName("result_title.png");
+	auto result_title = gambar("result_title.png");
 	result_title->setAnchorPoint(Vec2(0, 0));
 	result_title->setPosition(Vec2(2, winSize.height - result_title->getContentSize().height - 2));
 	addChild(result_title, 3);
 
-	result_bg = Sprite::createWithSpriteFrameName("gameover_bg.png");
+	result_bg = gambar("gameover_bg.png");
 	result_bg->setScale(0.5f);
 	result_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 6));
 	addChild(result_bg, 4);
@@ -64,6 +81,7 @@ bool GameOver::init(RenderTexture *snapshoot)
 
 void GameOver::listResult()
 {
+	CrashReporter::breadcrumb("akhir match: result suara");
 	if (getGameLayer()->_isHardCoreGame)
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/battle_over1.ogg");
 
@@ -71,7 +89,7 @@ void GameOver::listResult()
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/battle_over.ogg");
 
 	auto currPlayer = getGameLayer()->currentPlayer;
-	auto half = Sprite::createWithSpriteFrameName(format("{}_half.png", currPlayer->getName()).c_str());
+	auto half = gambar(format("{}_half.png", currPlayer->getName()).c_str());
 
 	if (currPlayer->getName() == HeroEnum::Konan ||
 		currPlayer->getName() == HeroEnum::Karin ||
@@ -97,7 +115,7 @@ void GameOver::listResult()
 	half->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - half->getContentSize().width, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 9));
 	addChild(half, 5);
 
-	auto list_bg = Sprite::createWithSpriteFrameName("list_bg.png");
+	auto list_bg = gambar("list_bg.png");
 	list_bg->setAnchorPoint(Vec2(0, 0));
 	list_bg->setPosition(Vec2(winSize.width / 2 - result_bg->getContentSize().width / 2 + 2, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 26));
 	addChild(list_bg, 5);
@@ -105,7 +123,7 @@ void GameOver::listResult()
 	int _hour = getGameLayer()->_minute / 60;
 	int _minute = getGameLayer()->_minute % 60;
 
-	auto timeBG = Sprite::createWithSpriteFrameName("time_bg.png");
+	auto timeBG = gambar("time_bg.png");
 	timeBG->setAnchorPoint(Vec2(0, 0));
 	timeBG->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 11 - timeBG->getContentSize().width, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 46));
 	addChild(timeBG, 6);
@@ -125,6 +143,7 @@ void GameOver::listResult()
 	if (_totalSecond != getGameLayer()->getTotalTime())
 	{
 		SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
+		CrashReporter::breadcrumb("akhir match: DITUTUP cek waktu tidak cocok");
 		Director::sharedDirector()->end();
 		return;
 	}
@@ -147,6 +166,7 @@ void GameOver::listResult()
 	if (_totalSecond < 1 * 60 + 5 && _isWin)
 	{
 		SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
+		CrashReporter::breadcrumb("akhir match: DITUTUP cek menang di bawah 65 detik");
 		Director::sharedDirector()->end();
 		return;
 	}
@@ -155,6 +175,7 @@ void GameOver::listResult()
 	uint32_t konohaKill = 0;
 	uint32_t akatsukiKill = 0;
 
+	CrashReporter::breadcrumb("akhir match: result daftar karakter");
 	for (auto hero : getGameLayer()->_CharacterArray)
 	{
 		if (hero->isClone() ||
@@ -180,7 +201,7 @@ void GameOver::listResult()
 			hero->changeGroup();
 		}
 
-		auto avator_small = Sprite::createWithSpriteFrameName(format("{}_small.png", hero->getName()).c_str());
+		auto avator_small = gambar(format("{}_small.png", hero->getName()).c_str());
 		avator_small->setAnchorPoint(Vec2(0, 0));
 
 		uint32_t realKillNum = hero->getKillNum();
@@ -225,7 +246,7 @@ void GameOver::listResult()
 			int j = 0;
 			for (auto gear : hero->getGearArray())
 			{
-				auto gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)gear).c_str());
+				auto gearIcon = gambar(format("gear_{:02d}.png", (int)gear).c_str());
 				gearIcon->setPosition(Vec2(flogNum->getPositionX() + 22 + j * 19, flogNum->getPositionY() - 1));
 				gearIcon->setScale(0.5f);
 				addChild(gearIcon, 7);
@@ -261,6 +282,7 @@ void GameOver::listResult()
 		if ((akatsukiKill + konohaKill) != getGameLayer()->getTotalKills())
 		{
 			SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
+			CrashReporter::breadcrumb("akhir match: DITUTUP cek total kill tidak cocok");
 			Director::sharedDirector()->end();
 			return;
 		}
@@ -277,12 +299,12 @@ void GameOver::listResult()
 		else
 			rewardNum = realKillNum * 50;
 
-		auto coinBG = Sprite::createWithSpriteFrameName("coin_bg.png");
+		auto coinBG = gambar("coin_bg.png");
 		coinBG->setAnchorPoint(Vec2(0, 0));
 		coinBG->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - coinBG->getContentSize().width - 11, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 12));
 		addChild(coinBG, 6);
 
-		auto adExtra = Sprite::createWithSpriteFrameName("adExtra.png");
+		auto adExtra = gambar("adExtra.png");
 		adExtra->setAnchorPoint(Vec2(0.5f, 0));
 		adExtra->setPosition(Vec2(coinBG->getPositionX() + 70, coinBG->getPositionY() + 22));
 		addChild(adExtra, 7);
@@ -302,6 +324,7 @@ void GameOver::listResult()
 			extraCoin = "+0";
 		}
 
+		CrashReporter::breadcrumb("akhir match: result simpan coin");
 		KTools::saveToSQLite("GameRecord", "coin", std::to_string(tempCoin).c_str(), false);
 
 		auto extraLabel = CCLabelBMFont::create(extraCoin, Fonts::Yellow);
@@ -349,7 +372,7 @@ void GameOver::listResult()
 
 	if (imgSrc)
 	{
-		auto recordSprite = Sprite::createWithSpriteFrameName(imgSrc);
+		auto recordSprite = gambar(imgSrc);
 		recordSprite->setAnchorPoint(Vec2(0, 0));
 		recordSprite->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - recordSprite->getContentSize().width - 12, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 88));
 		addChild(recordSprite, 7);
@@ -364,7 +387,7 @@ void GameOver::listResult()
 			// recordScore->setScale(0.35f);
 			// addChild(recordScore, 10);
 
-			// upload_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("upload_btn.png"), Sprite::createWithSpriteFrameName("upload_btn.png"), nullptr, this, menu_selector(GameOver::onUPloadBtn));
+			// upload_btn = MenuItemSprite::create(gambar("upload_btn.png"), gambar("upload_btn.png"), nullptr, this, menu_selector(GameOver::onUPloadBtn));
 			// Menu *upMenu = Menu::create(upload_btn, nullptr);
 			// upload_btn->setAnchorPoint(Vec2(1.0, 0));
 			// upMenu->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 14, winSize.height / 2 + result_bg->getContentSize().height / 2 - 62));
@@ -388,6 +411,7 @@ void GameOver::listResult()
 			else if (currPlayer->getName() == HeroEnum::Nagato)
 				resultChar = HeroEnum::Pain;
 
+			CrashReporter::breadcrumb("akhir match: result simpan rekor");
 			if (_isWin)
 			{
 				int winNum = KTools::readWinNumFromSQL(resultChar);
@@ -470,14 +494,22 @@ void GameOver::listResult()
 	version->setScale(0.3f);
 	addChild(version, 5);
 
-	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("close_btn1.png"), Sprite::createWithSpriteFrameName("close_btn2.png"), nullptr, this, menu_selector(GameOver::onBackToMenu));
+	MenuItem *btm_btn = MenuItemSprite::create(gambar("close_btn1.png"), gambar("close_btn2.png"), nullptr, this, menu_selector(GameOver::onBackToMenu));
 	Menu *overMenu = Menu::create(btm_btn, nullptr);
 	overMenu->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 12, winSize.height / 2 + result_bg->getContentSize().height / 2 - 18));
 	addChild(overMenu, 7);
 
+	if (!gambarHilang.empty())
+	{
+		CrashReporter::warn("Gambar tidak ditemukan:\n" + gambarHilang);
+		gambarHilang.clear();
+	}
+
 	getGameLayer()->_isSurrender = false;
 
+	CrashReporter::breadcrumb("akhir match: result onGameOver");
 	getGameModeHandler()->onGameOver();
+	CrashReporter::breadcrumb("akhir match: result tampil penuh");
 }
 
 void GameOver::onUPloadBtn(Ref *sender)
@@ -493,17 +525,17 @@ void GameOver::onBackToMenu(Ref *sender)
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/select.ogg");
 		exitLayer = Layer::create();
 
-		auto exit_bg = Sprite::createWithSpriteFrameName("confirm_bg.png");
+		auto exit_bg = gambar("confirm_bg.png");
 		exit_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
 
-		auto comfirm_title = Sprite::createWithSpriteFrameName("confirm_title.png");
+		auto comfirm_title = gambar("confirm_title.png");
 		comfirm_title->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 38));
 
-		auto btm_text = Sprite::createWithSpriteFrameName("btm_text.png");
+		auto btm_text = gambar("btm_text.png");
 		btm_text->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 8));
 
-		MenuItem *yes_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("yes_btn1.png"), Sprite::createWithSpriteFrameName("yes_btn2.png"), this, menu_selector(GameOver::onLeft));
-		MenuItem *no_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("no_btn1.png"), Sprite::createWithSpriteFrameName("no_btn2.png"), this, menu_selector(GameOver::onCancel));
+		MenuItem *yes_btn = MenuItemSprite::create(gambar("yes_btn1.png"), gambar("yes_btn2.png"), this, menu_selector(GameOver::onLeft));
+		MenuItem *no_btn = MenuItemSprite::create(gambar("no_btn1.png"), gambar("no_btn2.png"), this, menu_selector(GameOver::onCancel));
 
 		Menu *confirm_menu = Menu::create(yes_btn, no_btn, nullptr);
 		confirm_menu->alignItemsHorizontallyWithPadding(24);
@@ -521,6 +553,7 @@ void GameOver::onLeft(Ref *sender)
 {
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
 
+	CrashReporter::breadcrumb("akhir match: keluar dari result");
 	getGameLayer()->_isExiting = true;
 	Director::sharedDirector()->popScene();
 }
