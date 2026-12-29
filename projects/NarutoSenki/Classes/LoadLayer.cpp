@@ -5,6 +5,14 @@
 #include <dirent.h>
 #endif
 
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+namespace cocos2d
+{
+// didefinisikan di CCFileUtilsAndroid.cpp
+void ccAndroidListAssets(const std::string &prefix, std::vector<std::string> &out);
+}
+#endif
+
 // Cek file lewat semua search path, termasuk folder luar (kartu SD)
 static bool fileAda(const string &p)
 {
@@ -182,14 +190,6 @@ bool LoadLayer::init()
 
 	return true;
 }
-
-#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
-namespace cocos2d
-{
-// didefinisikan di CCFileUtilsAndroid.cpp
-void ccAndroidListAssets(const std::string &prefix, std::vector<std::string> &out);
-}
-#endif
 
 // Daftar plist tambahan milik karakter (selain Nama.plist dan Nama_Skill.plist).
 // Android: semua .plist di folder karakter dibaca otomatis (urut abjad), nama bebas.
