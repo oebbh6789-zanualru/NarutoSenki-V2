@@ -12,6 +12,78 @@ static bool fileAda(const string &p)
 	return fu->isFileExist(fu->fullPathForFilename(p.c_str()));
 }
 
+// ===== Skin karakter =====
+// Skin = folder aset terpisah: Unit/Ninja/<Nama>_skin/<namaSkin>/<Nama>.plist (+ tekstur)
+// Nama frame di plist skin harus sama dengan aslinya. File yang tidak ada di folder skin
+// diambil dari folder default (Unit/Ninja/<Nama>/).
+// Pilihan skin disimpan Lua lewat save.string('skin_<Nama>', '<namaSkin>'); "" = default
+string getCharSkin(const string &name)
+{
+	return UserDefault::sharedUserDefault()->getStringForKey(("skin_" + name).c_str(), "");
+}
+
+// Folder karakter yang dipakai (skin kalau aktif dan plist utamanya ada, kalau tidak default)
+static string getCharDir(const string &name)
+{
+	auto skin = getCharSkin(name);
+	if (!skin.empty())
+	{
+		auto dir = format("Unit/Ninja/{}_skin/{}/", name, skin);
+		if (fileAda(format("{}{}.plist", dir, name)))
+			return dir;
+	}
+	return format("Unit/Ninja/{}/", name);
+}
+
+// File milik karakter: coba folder skin dulu, lalu folder default
+static string findCharFile(const string &name, const string &file)
+{
+	auto p = getCharDir(name) + file;
+	if (fileAda(p))
+		return p;
+	return format("Unit/Ninja/{}/{}", name, file);
+}
+
+// Daftar skin yang ditemukan (nama subfolder), default tidak termasuk
+vector<string> getCharSkins(const string &name)
+{
+	vector<string> result;
+	auto dir = format("Unit/Ninja/{}_skin/", name);
+	auto add = [&](const string &s)
+	{
+		if (!s.empty() && std::find(result.begin(), result.end(), s) == result.end())
+			result.push_back(s);
+	};
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+	vector<string> files;
+	cocos2d::ccAndroidListAssets("assets/" + dir, files);
+	for (const auto &f : files)
+	{
+		if (f.size() <= 7 + dir.size())
+			continue;
+		string rest = f.substr(7 + dir.size()); // buang "assets/" dan folder skin
+		add(rest.substr(0, rest.find('/')));
+	}
+	for (const auto &root : FileUtils::sharedFileUtils()->getSearchPaths())
+	{
+		if (root.empty() || root[0] != '/')
+			continue;
+		DIR *d = opendir((string(root) + dir).c_str());
+		if (d == nullptr)
+			continue;
+		while (dirent *e = readdir(d))
+		{
+			string n = e->d_name;
+			if (n != "." && n != ".." && e->d_type == DT_DIR)
+				add(n);
+		}
+		closedir(d);
+	}
+	std::sort(result.begin(), result.end());
+#endif
+	return result;
+}
+
 // Pembungkus addSprites/removeSprites yang mencatat jejak untuk laporan crash
 static void loadPlist(const string &p)
 {
@@ -125,7 +197,7 @@ void ccAndroidListAssets(const std::string &prefix, std::vector<std::string> &ou
 static vector<string> getExtraPlists(const string &name)
 {
 	vector<string> result;
-	auto dir = format("Unit/Ninja/{}/", name);
+	auto dir = getCharDir(name);
 	auto mainPlist = format("{}{}.plist", dir, name);
 	auto skillPlist = format("{}{}_Skill.plist", dir, name);
 
@@ -257,7 +329,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 {
 	Texture2D::PVRImagesHavePremultipliedAlpha(true);
 
-	auto path = format("Unit/Ninja/{}/{}_Skill.plist", name, name);
+	auto path = findCharFile(name, name + "_Skill.plist");
 	if (fileAda(path.c_str()))
 	{
 		loadPlist(path);
@@ -269,7 +341,7 @@ void LoadLayer::perloadCharIMG(const string &name)
 	KTools::prepareFileOGG(name);
 	CrashReporter::breadcrumb(("audio selesai, cek plist utama " + name).c_str());
 
-	path = format("Unit/Ninja/{}/{}.plist", name, name);
+	path = findCharFile(name, name + ".plist");
 	if (!fileAda(path.c_str()))
 	{
 		// Tampilkan peringatan alih-alih langsung force close
@@ -361,8 +433,10 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	}
 
 	auto name = c->getName();
-	auto path = format("Unit/Ninja/{}/{}.plist", name, name);
+	auto path = findCharFile(name, name + ".plist");
 	unloadPlist(path);
+	// Plist skill karakter (dimuat di perloadCharIMG)
+	unloadPlist(findCharFile(name, name + "_Skill.plist"));
 	// Multi plist: semua plist tambahan milik karakter dimuat otomatis
 	for (const auto &extra : getExtraPlists(name))
 		unloadPlist(extra);
@@ -396,9 +470,26 @@ void LoadLayer::unloadCharIMG(CharacterBase *c)
 	else if (name == HeroEnum::Naruto)
 	{
 		unloadPlist(mk_ninja_plist("SageNaruto"));
+		unloadPlist(mk_kuchiyose_plist("Kurama"));
 		unloadPlist(mk_ninja_plist("RikudoNaruto"));
 		KTools::prepareFileOGG(HeroEnum::SageNaruto, true);
 		KTools::prepareFileOGG(HeroEnum::RikudoNaruto, true);
+	}
+	else if (name == HeroEnum::Tsunade)
+	{
+		unloadPlist(mk_kuchiyose_plist("Slug"));
+	}
+	else if (name == HeroEnum::Kakashi)
+	{
+		unloadPlist(mk_kuchiyose_plist("DogWall"));
+	}
+	else if (name == HeroEnum::Deidara)
+	{
+		unloadPlist(mk_kuchiyose_plist("Centipede"));
+	}
+	else if (name == HeroEnum::Kiba)
+	{
+		unloadPlist(mk_kuchiyose_plist("Akamaru"));
 	}
 	else if (name == HeroEnum::RockLee)
 	{
@@ -446,6 +537,14 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 			unloadVector.push_back(name);
 		}
 	}
+
+	// Prajurit (guardian sudah dilepas di GameLayer::onLeft)
+	unloadPlist(kFlog_Kotetsu);
+	unloadPlist(kFlog_FemalePain);
+	unloadPlist(kFlog_Izumo);
+	unloadPlist(kFlog_Kakashi);
+	unloadPlist(kFlog_Pain);
+	unloadPlist(kFlog_Obito);
 
 	// Minta menu utama membersihkan cache saat tampil (tidak dibersihkan di sini
 	// karena layar hasil match masih memakai frame dan tekstur)
