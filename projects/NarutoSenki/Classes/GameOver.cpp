@@ -26,10 +26,13 @@ GameOver::GameOver()
 
 GameOver::~GameOver()
 {
-	CrashReporter::breadcrumb("akhir match: result dilepas");
+	CrashReporter::breadcrumb("akhir match: lepas 1 animasi");
 	AnimationCache::purgeSharedAnimationCache();
+	CrashReporter::breadcrumb("akhir match: lepas 2 frame");
 	SpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
+	CrashReporter::breadcrumb("akhir match: lepas 3 tekstur");
 	TextureCache::sharedTextureCache()->removeUnusedTextures();
+	CrashReporter::breadcrumb("akhir match: lepas selesai");
 }
 
 bool GameOver::init(RenderTexture *snapshoot)

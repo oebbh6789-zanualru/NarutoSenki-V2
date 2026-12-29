@@ -1,4 +1,5 @@
 #include "StartMenu.h"
+#include "Utils/CrashReporter.hpp"
 
 // didefinisikan di LoadLayer.cpp
 extern bool g_needTextureCleanup;
@@ -379,13 +380,16 @@ void StartMenu::onEnter()
 	// Bersihkan cache hanya setelah kembali dari match (RAM turun saat kembali ke menu)
 	if (g_needTextureCleanup)
 	{
+		CrashReporter::breadcrumb("akhir match: menu 1 dibuka");
 		g_needTextureCleanup = false;
 		auto cleanDelay = DelayTime::create(0.6f);
 		// Frame karakter sudah dilepas lewat removeSprites; cukup buang tekstur yang tak dipakai.
 		// Frame menu dan layar select sengaja tidak disentuh.
 		auto cleanCall = CallFunc::create([]() {
 		//	CCSpriteFrameCache::sharedSpriteFrameCache()->removeUnusedSpriteFrames();
+			CrashReporter::breadcrumb("akhir match: menu 2 buang tekstur");
 			CCTextureCache::sharedTextureCache()->removeUnusedTextures();
+			CrashReporter::breadcrumb("akhir match: menu 3 selesai");
 		});
 		runAction(Sequence::create(cleanDelay, cleanCall, nullptr));
 	}
