@@ -43,6 +43,7 @@ public:
 			CC_SAFE_RELEASE(_phaseAction[i][1]);
 			CC_SAFE_RELEASE(_altAction[i]);
 		}
+		CC_SAFE_RELEASE(_altEndAction);
 	}
 
 	bool init()
@@ -311,6 +312,7 @@ public:
 			CC_SAFE_RELEASE_NULL(_phaseAction[i][1]);
 			CC_SAFE_RELEASE_NULL(_altAction[i]);
 		}
+		CC_SAFE_RELEASE_NULL(_altEndAction);
 		_isAltAnim = false;
 		_altArmor = false;
 		_altAtk = 0;
@@ -321,6 +323,7 @@ public:
 		_altArmorApplied = false;
 		_altAtkApplied = 0;
 		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
+		unschedule(schedule_selector(CharacterBase::endAltBuff));
 		unschedule(schedule_selector(CharacterBase::altHealTick));
 		for (uint32_t i = 13; i < animationArray->count(); ++i)
 		{
@@ -346,6 +349,14 @@ public:
 			// animasi alternatif untuk aBuff, ditandai <p type="alt">idle/walk/nattack</p>
 			if (!alt.empty())
 			{
+				if (alt == "end")
+				{
+					// animasi akhir saat aBuff habis (kembali ke wujud semula)
+					CC_SAFE_RELEASE_NULL(_altEndAction);
+					_altEndAction = createAnimation((CCArray *)(action->objectAtIndex(1)), 10, false, true);
+					CC_SAFE_RETAIN(_altEndAction);
+					continue;
+				}
 				int a = alt == "idle" ? 0 : (alt == "walk" ? 1 : (alt == "nattack" ? 2 : -1));
 				if (a >= 0)
 				{
