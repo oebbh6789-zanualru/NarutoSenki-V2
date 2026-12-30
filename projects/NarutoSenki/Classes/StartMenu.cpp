@@ -18,6 +18,79 @@ std::array<std::unique_ptr<IGameModeHandler>, GameMode::__Internal_Max_Length> s
 int Cheats = 0;
 bool enableCustomSelect = false;
 
+#include "CCLuaEngine.h"
+#include <sstream>
+
+/*----------------------
+Refresh: muat ulang aset menu lewat scene kosong
+----------------------*/
+
+class RefreshLayer : public CCLayer
+{
+public:
+	static Scene *scene()
+	{
+		auto s = Scene::create();
+		auto layer = new RefreshLayer();
+		layer->init();
+		layer->autorelease();
+		s->addChild(layer);
+		return s;
+	}
+
+	void onEnter()
+	{
+		CCLayer::onEnter();
+		// tunggu sebentar supaya menu lama sudah benar-benar dilepas
+		runAction(Sequence::create(DelayTime::create(0.3f), CallFunc::create([]() {
+			auto utils = CCFileUtils::sharedFileUtils();
+			// lupakan lokasi file lama supaya file baru di folder luar terdeteksi
+			utils->purgeCachedEntries();
+			LuaEngine::defaultEngine()->executeString("reloadLua()");
+
+			std::vector<std::string> plists = {"Menu.plist", "Result.plist", "NamePlate.plist"};
+			// plist tambahan: satu nama per baris di refresh.txt
+			std::string list = utils->fullPathForFilename("refresh.txt");
+			if (utils->isFileExist(list.c_str()))
+			{
+				unsigned long size = 0;
+				unsigned char *data = utils->getFileData(list.c_str(), "rb", &size);
+				if (data)
+				{
+					std::stringstream lines(std::string((const char *)data, size));
+					delete[] data;
+					std::string line;
+					while (std::getline(lines, line))
+					{
+						while (!line.empty() && (line.back() == '\r' || line.back() == ' '))
+							line.pop_back();
+						if (line.size() > 6 && line.compare(line.size() - 6, 6, ".plist") == 0)
+							plists.push_back(line);
+					}
+				}
+			}
+
+			auto textures = CCTextureCache::sharedTextureCache();
+			for (const auto &plist : plists)
+			{
+				if (!utils->isFileExist(utils->fullPathForFilename(plist.c_str())))
+					continue;
+				removeSprites(plist);
+				std::string base = plist.substr(0, plist.size() - 6);
+				textures->removeTextureForKey((base + ".pvr.ccz").c_str());
+				textures->removeTextureForKey((base + ".astc").c_str());
+				textures->removeTextureForKey((base + ".png").c_str());
+				addSprites(plist);
+			}
+			textures->removeUnusedTextures();
+
+			auto next = Scene::create();
+			next->addChild(StartMenu::create());
+			Director::sharedDirector()->replaceScene(next);
+		}), nullptr));
+	}
+};
+
 /*----------------------
 Galeri: gambar Resources/Gallery/1.png, 2.png, dst
 ----------------------*/
@@ -45,6 +118,8 @@ public:
 		_index = 1;
 		_total = 0;
 		_image = nullptr;
+		_baseScale = 1.0f;
+		_zoom = 1.0f;
 		CCSize win = Director::sharedDirector()->getWinSize();
 
 		addChild(CCLayerColor::create(ccc4(0, 0, 0, 235)), 0);
@@ -60,6 +135,9 @@ public:
 		addText("<", 40, ccp(25, win.height / 2));
 		addText(">", 40, ccp(win.width - 25, win.height / 2));
 		addText("KEMBALI", 18, ccp(win.width - 55, win.height - 20));
+		addText("REFRESH", 18, ccp(55, win.height - 20));
+		addText("-", 36, ccp(win.width - 90, 25));
+		addText("+", 36, ccp(win.width - 35, 25));
 
 		_info = CCLabelTTF::create("", "Arial", 14);
 		_info->setPosition(ccp(win.width / 2, 15));
@@ -88,15 +166,38 @@ public:
 		return true;
 	}
 
+	// geser gambar saat diperbesar
+	void ccTouchMoved(Touch *touch, Event *event)
+	{
+		if (_image && _zoom > 1.0f)
+			_image->setPosition(ccpAdd(_image->getPosition(), ccpSub(touch->getLocation(), touch->getPreviousLocation())));
+	}
+
 	void ccTouchEnded(Touch *touch, Event *event)
 	{
 		CCSize win = Director::sharedDirector()->getWinSize();
 		auto pos = touch->getLocation();
 
+		// habis menggeser, jangan dianggap ketukan
+		if (ccpDistance(pos, touch->getStartLocation()) > 15)
+			return;
+
+		if (pos.y < 50 && pos.x > win.width - 120)
+		{
+			setZoom(pos.x > win.width - 62 ? _zoom + 0.25f : _zoom - 0.25f);
+			return;
+		}
+
 		if (pos.y > win.height - 45 && pos.x > win.width - 120)
 		{
 			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
 			removeFromParentAndCleanup(true);
+			return;
+		}
+
+		if (pos.y > win.height - 45 && pos.x < 120)
+		{
+			Director::sharedDirector()->replaceScene(RefreshLayer::scene());
 			return;
 		}
 
@@ -119,6 +220,22 @@ private:
 	int _total;
 	Sprite *_image;
 	CCLabelTTF *_info;
+	float _baseScale;
+	float _zoom;
+
+	void setZoom(float zoom)
+	{
+		if (!_image)
+			return;
+		_zoom = MAX(0.5f, MIN(zoom, 4.0f));
+		_image->setScale(_baseScale * _zoom);
+		// kembali ke tengah kalau tidak diperbesar
+		if (_zoom <= 1.0f)
+		{
+			CCSize win = Director::sharedDirector()->getWinSize();
+			_image->setPosition(ccp(win.width / 2, win.height / 2));
+		}
+	}
 	std::string _xml;
 
 	void loadXml()
@@ -174,17 +291,23 @@ private:
 		}
 
 		CCSize win = Director::sharedDirector()->getWinSize();
-		_image = Sprite::create(CCString::createWithFormat("Gallery/%d.png", _index)->getCString());
+		auto file = CCFileUtils::sharedFileUtils()->fullPathForFilename(CCString::createWithFormat("Gallery/%d.png", _index)->getCString());
+		_image = Sprite::create(file.c_str());
 		if (_image)
 		{
 			CCSize size = _image->getContentSize();
 			float scale = readScale("<gallery", 1.0f);
 			scale = readScale(CCString::createWithFormat("<image id=\"%d\"", _index)->getCString(), scale);
-			_image->setScale(MIN((win.width - 100) / size.width, (win.height - 60) / size.height) * scale);
+			_baseScale = MIN(win.width / size.width, win.height / size.height) * scale;
+			_zoom = 1.0f;
+			_image->setScale(_baseScale);
 			_image->setPosition(ccp(win.width / 2, win.height / 2));
 			addChild(_image, 1);
 		}
-		_info->setString(CCString::createWithFormat("%d / %d", _index, _total)->getCString());
+		if (_image)
+			_info->setString(CCString::createWithFormat("%d / %d  (%dx%d)", _index, _total, (int)_image->getContentSize().width, (int)_image->getContentSize().height)->getCString());
+		else
+			_info->setString(CCString::createWithFormat("%d / %d  GAGAL DIMUAT", _index, _total)->getCString());
 	}
 };
 
