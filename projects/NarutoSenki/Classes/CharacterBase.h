@@ -47,6 +47,7 @@ public:
 	FiniteTimeAction *_phaseAction[3][2];
 	// animasi alternatif untuk aBuff [0 = idle, 1 = walk, 2 = nattack]
 	FiniteTimeAction *_altAction[3];
+	FiniteTimeAction *_altEndAction; // animasi akhir (altEnd), diputar saat aBuff habis
 	bool _isAltAnim;
 	// opsi aBuff dari <e type="setAltBuff">: armor (kebal knockback), atk (tambahan damage nattack), heal (HP per detik), lock (skill yang dikunci, mis. lock=45)
 	bool _altArmor;
@@ -63,6 +64,9 @@ public:
 	void setAltLockButtons(int mask, bool isLock);
 	void applyAltAnim();
 	void resumeAltAnim(float dt);
+	void endAltBuff(float dt);
+	void playAltEnd();
+	void setAltResume(const string &value);
 	string _phaseType[3][2];
 	uint32_t _phaseValue[3][2];
 	int _phaseRangeX[3][2];

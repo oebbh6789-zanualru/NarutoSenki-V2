@@ -77,6 +77,7 @@ CharacterBase::CharacterBase()
 	_phase = 0;
 	for (int i = 0; i < 3; ++i)
 		_altAction[i] = nullptr;
+	_altEndAction = nullptr;
 	_isAltAnim = false;
 	_altArmor = false;
 	_altAtk = 0;
@@ -1275,6 +1276,11 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				else if (key == "setTrap")
 				{
 					auto call = CallFunc::create(std::bind(&CharacterBase::setTrap, this, keyValue));
+					list.pushBack(call);
+				}
+				else if (key == "setAltResume")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setAltResume, this, keyValue));
 					list.pushBack(call);
 				}
 				else if (key == "setActionResume")
@@ -2744,8 +2750,10 @@ void CharacterBase::setBuff(int buffValue)
 	{
 		// ganti animasi idle, walk, nattack selama buffStayTime detik
 		applyAltAnim();
-		unschedule(schedule_selector(CharacterBase::resumeAltAnim));
-		scheduleOnce(schedule_selector(CharacterBase::resumeAltAnim), buffStayTime);
+		unschedule(schedule_selector(CharacterBase::endAltBuff));
+		// attackRangeY = 0: buff tidak punya batas waktu, berakhir lewat event setAltResume
+		if (buffStayTime > 0)
+			scheduleOnce(schedule_selector(CharacterBase::endAltBuff), buffStayTime);
 	}
 	else if (_attackType == "GroupHeal" ||
 			 _attackType == "GroupBuff")
@@ -2882,6 +2890,42 @@ void CharacterBase::resumeAltAnim(float dt)
 		_altLockApplied = 0;
 	}
 	_isAltAnim = false;
+}
+
+void CharacterBase::endAltBuff(float dt)
+{
+	if (!_isAltAnim)
+		return;
+
+	// cabut semua efek aBuff, lalu putar animasi akhir (altEnd) kalau ada
+	resumeAltAnim(0);
+	playAltEnd();
+}
+
+void CharacterBase::setAltResume(const string &value)
+{
+	if (!_isAltAnim)
+		return;
+
+	// value = jeda dalam milidetik sebelum buff berakhir (kosong atau 0 = langsung)
+	float delay = atoi(value.c_str()) / 1000.0f;
+	unschedule(schedule_selector(CharacterBase::endAltBuff));
+	if (delay > 0)
+		scheduleOnce(schedule_selector(CharacterBase::endAltBuff), delay);
+	else
+		endAltBuff(0);
+}
+
+void CharacterBase::playAltEnd()
+{
+	// hanya diputar kalau karakter sedang bebas (tidak sedang kena hit, mati, atau pakai skill)
+	if (!_altEndAction ||
+		(_state != State::IDLE && _state != State::WALK && _state != State::NATTACK))
+		return;
+
+	_state = State::KNOCKDOWN;
+	stopAllActions();
+	runAction(_altEndAction);
 }
 
 void CharacterBase::setAltLockButtons(int mask, bool isLock)
@@ -5014,6 +5058,13 @@ void CharacterBase::knockDown()
 void CharacterBase::dead()
 {
 	CrashReporter::note("karakter mati: " + getName());
+
+	// aBuff dicabut saat mati supaya tidak terbawa saat hidup lagi (tanpa animasi akhir)
+	if (_isAltAnim)
+	{
+		unschedule(schedule_selector(CharacterBase::endAltBuff));
+		resumeAltAnim(0);
+	}
 	getGameModeHandler()->onCharacterDead(this);
 
 	jungleBuffEnd.erase(this); // buff hilang saat mati
