@@ -95,10 +95,11 @@ vector<string> getCharSkins(const string &name)
 // Pembungkus addSprites/removeSprites yang mencatat jejak untuk laporan crash
 static void loadPlist(const string &p)
 {
-	if (!fileAda(p.c_str()))
+	string bad = CrashReporter::checkPlist(p.c_str());
+	if (!bad.empty())
 	{
-		// Peringatan saja, game tidak ditutup
-		CrashReporter::warn("Plist tidak ditemukan:\n" + p);
+		// Peringatan saja, plist bermasalah dilewati
+		CrashReporter::warn(bad.c_str());
 		return;
 	}
 	CrashReporter::breadcrumb(("memuat plist " + p).c_str());
@@ -273,6 +274,8 @@ void LoadLayer::preloadIMG()
 		count = 3;
 	else if (count == 8) // 4v4
 		count = 4;
+
+	CrashReporter::clearFound();
 
 	int i = 0;
 	for (const auto &data : herosDataVector)
@@ -554,24 +557,24 @@ void LoadLayer::unloadAllCharsIMG(const vector<Hero *> &players)
 void LoadLayer::setLoadingAnimation(const char *player, int index)
 {
 	CrashReporter::breadcrumb(format("animasi loading {}", player).c_str());
-	if (!CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(format("{}_Walk_01", player).c_str()))
+	auto frameCache = CCSpriteFrameCache::sharedSpriteFrameCache();
+	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
+	for (int i = 1; i == 1 || i < frameCount; i++)
 	{
-		auto base = format("Unit/Ninja/{}/{}", player, player);
-		CrashReporter::breadcrumb(format("frame {}_Walk_01 kosong; plist={} pvr={} png={}", player,
-										 (int)fileAda((base + ".plist").c_str()),
-										 (int)fileAda((base + ".pvr.ccz").c_str()),
-										 (int)fileAda((base + ".png").c_str()))
-									  .c_str());
+		auto frameName = format("{}_Walk_{:02d}", player, i);
+		if (!frameCache->spriteFrameByName(frameName.c_str()))
+		{
+			// Lewati animasi ini daripada force close
+			CrashReporter::warn(format("Frame tidak ditemukan: {}", frameName).c_str());
+			return;
+		}
 	}
-	else
-		CrashReporter::breadcrumb(format("frame {} ada, membuat animasi", player).c_str());
 	auto loadingAvator = Sprite::createWithSpriteFrameName(format("{}_Walk_01", player).c_str());
 	loadingAvator->setFlipX(true);
 	loadingAvator->setPosition(Vec2(winSize.width - 100 + index * 16, 30));
 	loadingAvator->setAnchorPoint(Vec2(0, 0));
 
 	// FIXME: Use the other way get animation frame count
-	ssize_t frameCount = is_same(player, HeroEnum::Konan) ? 1 : 7;
 	Vector<SpriteFrame *> animeFrames(frameCount);
 	for (int i = 1; i < frameCount; i++)
 	{
