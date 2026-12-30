@@ -32,6 +32,18 @@
 
 namespace CrashReporter
 {
+// Masalah yang benar-benar terdeteksi, ikut ditulis ke laporan crash
+inline char g_found[900] = {0};
+
+inline void addFound(const std::string &text)
+{
+	size_t len = strlen(g_found);
+	if (!strstr(g_found, text.c_str()) && len + 2 < sizeof(g_found))
+		snprintf(g_found + len, sizeof(g_found) - len, "%s\n", text.c_str());
+}
+
+inline void clearFound() { g_found[0] = 0; }
+
 #if defined(__ANDROID__)
 
 inline char g_crashPath[512] = {0};
@@ -165,6 +177,11 @@ inline void writeReport(const char *jenis, const char *penyebab)
 		wr(fd, penyebab);
 		wr(fd, "\n");
 	}
+	if (g_found[0])
+	{
+		wr(fd, "Ditemukan:\n");
+		wr(fd, g_found);
+	}
 	wr(fd, "Thread: ");
 	wr(fd, tname);
 	wr(fd, "\nTerakhir: ");
@@ -178,11 +195,11 @@ inline void onSignal(int sig, siginfo_t *, void *)
 {
 	if (!g_reportWritten)
 	{
-		const char *name = sig == SIGSEGV   ? "SIGSEGV (memori tidak valid, biasanya objek kosong atau frame hilang)"
-						   : sig == SIGABRT ? "SIGABRT (assert atau abort)"
-						   : sig == SIGFPE  ? "SIGFPE (pembagian dengan nol)"
-						   : sig == SIGBUS  ? "SIGBUS (akses memori salah)"
-											: "SIGILL (instruksi tidak valid)";
+		const char *name = sig == SIGSEGV   ? "SIGSEGV"
+						   : sig == SIGABRT ? "SIGABRT"
+						   : sig == SIGFPE  ? "SIGFPE"
+						   : sig == SIGBUS  ? "SIGBUS"
+											: "SIGILL";
 		writeReport(name, nullptr);
 	}
 	unlink(g_runPath);
@@ -297,28 +314,29 @@ inline std::string demangleTrace(const std::string &in)
 	return out;
 }
 
-// Periksa plist dan tekstur pasangannya langsung dari resource APK (dipanggil saat laporan dibuat)
-inline std::string describePlist(const std::string &plist)
+// Kosong = tidak ada masalah. Selain itu: fakta dan nama file.
+inline std::string checkPlist(const std::string &plist)
 {
 	using namespace cocos2d;
 	CCFileUtils *fu = CCFileUtils::sharedFileUtils();
-
-	if (!fu->isFileExist(plist))
-		return " - File plist TIDAK ADA di APK: " + plist + "\n";
+	std::string full = fu->fullPathForFilename(plist.c_str());
+	if (!fu->isFileExist(full))
+		return "Plist tidak ditemukan: " + plist;
 
 	unsigned long size = 0;
-	unsigned char *data = fu->getFileData(plist.c_str(), "rb", &size);
+	unsigned char *data = fu->getFileData(full.c_str(), "rb", &size);
 	if (!data || size == 0)
 	{
 		delete[] data;
-		return " - Plist tidak bisa dibaca (kosong atau rusak).\n";
+		return "Plist kosong: " + plist;
 	}
 	std::string xml((const char *)data, size);
 	delete[] data;
 
-	std::string out;
 	if (xml.compare(0, 6, "bplist") == 0)
-		return " - Plist berformat biner; engine ini mengharapkan plist XML (hasil TexturePacker).\n";
+		return "Plist format biner: " + plist;
+	if (xml.find("<key>frames</key>") == std::string::npos || xml.find("</plist>") == std::string::npos)
+		return "Plist rusak atau tanpa frame: " + plist;
 
 	std::string tex;
 	size_t k = xml.find("<key>textureFileName</key>");
@@ -329,109 +347,28 @@ inline std::string describePlist(const std::string &plist)
 		if (a != std::string::npos && b != std::string::npos)
 			tex = xml.substr(a + 8, b - a - 8);
 	}
-
-	int frames = 0;
-	for (size_t pos = 0; (pos = xml.find("<key>frame</key>", pos)) != std::string::npos; pos += 16)
-		++frames;
-	if (frames > 0)
-		out += " - Plist berisi " + std::to_string(frames) + " frame.\n";
-	else
-		out += " - Plist tidak berisi frame yang terbaca (format bukan plist TexturePacker atau rusak).\n";
-
-	if (tex.empty())
-		return out + " - Nama tekstur tidak ditemukan di metadata plist.\n";
-
 	size_t sl = plist.rfind('/');
-	std::string texPath = (sl == std::string::npos ? "" : plist.substr(0, sl + 1)) + tex;
-	out += " - Tekstur yang diminta plist: " + tex;
-	if (!fu->isFileExist(texPath))
-		return out + " -> TIDAK ADA di folder plist (cek nama dan ekstensinya).\n";
-	out += " -> ada.\n";
+	std::string dir = sl == std::string::npos ? "" : plist.substr(0, sl + 1);
+	if (tex.empty())
+	{
+		std::string file = plist.substr(dir.size());
+		tex = file.substr(0, file.rfind('.')) + ".png";
+	}
+	std::string texPath = dir + tex;
+	std::string texFull = fu->fullPathForFilename(texPath.c_str());
+	if (!fu->isFileExist(texFull))
+		return "Tekstur tidak ditemukan: " + texPath + " (diminta " + plist + ")";
 
 	if (tex.size() > 5 && tex.compare(tex.size() - 5, 5, ".astc") == 0)
 	{
 		unsigned long tsize = 0;
-		unsigned char *t = fu->getFileData(texPath.c_str(), "rb", &tsize);
-		if (!t || tsize < 16)
-		{
-			delete[] t;
-			return out + " - File ASTC kosong atau terlalu kecil.\n";
-		}
-		if (t[0] == 0x13 && t[1] == 0xAB && t[2] == 0xA1 && t[3] == 0x5C)
-		{
-			int w = t[7] | (t[8] << 8) | (t[9] << 16);
-			int h = t[10] | (t[11] << 8) | (t[12] << 16);
-			out += " - ASTC valid: blok " + std::to_string((int)t[4]) + "x" + std::to_string((int)t[5]) +
-				   ", ukuran " + std::to_string(w) + "x" + std::to_string(h) + ".\n";
-		}
-		else if (t[0] == 0xAB && t[1] == 'K' && t[2] == 'T' && t[3] == 'X')
-		{
-			out += " - File ini berformat KTX, bukan ASTC mentah. Engine tidak bisa membacanya; "
-				   "ekspor ulang sebagai .astc (bukan .ktx).\n";
-		}
-		else
-		{
-			out += " - Header file .astc TIDAK valid (bukan ASTC mentah). Konversi ulang filenya.\n";
-		}
+		unsigned char *t = fu->getFileData(texFull.c_str(), "rb", &tsize);
+		bool valid = t && tsize >= 16 && t[0] == 0x13 && t[1] == 0xAB && t[2] == 0xA1 && t[3] == 0x5C;
 		delete[] t;
+		if (!valid)
+			return "Header ASTC tidak valid: " + texPath;
 	}
-	return out;
-}
-
-// Penjelasan dalam bahasa biasa, berdasarkan jenis crash dan resource yang sedang diproses
-inline std::string explain(const std::string &jenis, const std::string &last)
-{
-	std::string out = "Penjelasan:\n";
-
-	if (jenis.find("SIGSEGV") != std::string::npos)
-		out += " - Game mengakses data yang tidak ada. Biasanya frame, tekstur, atau objek yang dicari ternyata kosong.\n";
-	else if (jenis.find("SIGABRT") != std::string::npos)
-		out += " - Game dihentikan oleh pemeriksaan internal. Penyebab umum: data rusak, memori rusak, atau error yang tidak ditangani.\n";
-	else if (jenis.find("exception") != std::string::npos)
-		out += " - Ada error program yang tidak ditangani (lihat baris Penyebab).\n";
-
-	auto after = [&](const char *prefix) -> std::string {
-		size_t a = last.find(prefix);
-		if (a == std::string::npos)
-			return "";
-		a += strlen(prefix);
-		size_t b = last.find(" (RAM", a);
-		return last.substr(a, b == std::string::npos ? std::string::npos : b - a);
-	};
-
-	std::string plist = after("memuat plist ");
-	std::string audio = after("menyiapkan audio ");
-	std::string finder = after("mencari plist tambahan ");
-	std::string unload = after("melepas plist ");
-
-	if (!plist.empty())
-	{
-		out += " - Terjadi saat memuat plist: " + plist + "\n";
-		out += "   Penyebab umum: tekstur yang disebut plist tidak ada atau gagal dimuat "
-			   "(mis. ASTC tidak didukung GPU), nama frame sama di dua plist, atau plist rusak.\n";
-		out += describePlist(plist);
-	}
-	else if (!audio.empty())
-	{
-		out += " - Terjadi saat menyiapkan suara karakter: " + audio + "\n";
-		out += "   Penyebab umum: file suara (.ogg) di folder Audio rusak atau tidak ada, atau gagal disalin.\n";
-	}
-	else if (!finder.empty())
-	{
-		out += " - Terjadi saat mencari plist tambahan di folder karakter: " + finder + "\n";
-		out += "   Periksa isi folder karakter itu: ada file .plist dengan nama aneh atau rusak.\n";
-	}
-	else if (!unload.empty())
-	{
-		out += " - Terjadi saat melepas plist: " + unload + "\n";
-		out += "   Biasanya plist atau tekstur itu sudah dilepas lebih dulu oleh bagian lain.\n";
-	}
-	else if (last.find("membuat scene match") != std::string::npos)
-	{
-		out += " - Terjadi saat membuat pertandingan. Biasanya animasi atau frame karakter yang diminta "
-			   "tidak ada di plist yang termuat (cek nama frame di semua plist karakter).\n";
-	}
-	return out;
+	return "";
 }
 
 // Panggil paling awal di AppDelegate::applicationDidFinishLaunching
@@ -476,24 +413,27 @@ inline void showPendingReport()
 		if (k != std::string::npos)
 			head = crash.substr(0, k);
 
-		std::string jenis, last;
-		size_t a = head.find("Jenis: ");
-		if (a != std::string::npos)
-			jenis = head.substr(a, head.find('\n', a) - a);
-		a = head.find("Terakhir: ");
-		if (a != std::string::npos)
-			last = head.substr(a + 10, head.find('\n', a) - a - 10);
-
-		msg = "Game crash pada sesi sebelumnya.\n" + head;
+		msg = head;
 		std::string why = readSystemLogReason();
 		if (!why.empty())
 			msg += "Log sistem:\n" + why;
-		msg += explain(jenis, last);
+		// Periksa ulang plist yang sedang dimuat saat crash
+		size_t p = head.find("memuat plist ");
+		if (p != std::string::npos)
+		{
+			p += 13;
+			size_t e = head.find(" (RAM", p);
+			if (e != std::string::npos)
+			{
+				std::string bad = checkPlist(head.substr(p, e - p));
+				if (!bad.empty() && head.find(bad) == std::string::npos)
+					msg += bad + "\n";
+			}
+		}
 	}
 	else if (!run.empty())
 	{
-		msg = "Game berhenti tidak normal (kemungkinan kehabisan RAM).\nTerakhir: " + run + "\n" +
-			  explain("", run);
+		msg = "Game berhenti tanpa sinyal crash.\nTerakhir: " + run + "\n";
 	}
 
 	if (g_crashPath[0])
@@ -530,6 +470,7 @@ inline void markBackground()
 inline void breadcrumb(const char *) {}
 inline void install() {}
 inline void showPendingReport() {}
+inline std::string checkPlist(const std::string &) { return ""; }
 inline void markForeground() {}
 inline void markBackground() {}
 
@@ -547,13 +488,13 @@ inline void warn(const std::string &msg)
 {
 	static std::set<std::string> shown;
 	static int count = 0;
+	addFound(msg);
 	if (count >= 3)
 		return;
 	if (!shown.insert(msg).second)
 		return;
 	++count;
-	std::string full = msg + "\n\n(Game tetap berjalan.)";
-	cocos2d::CCMessageBox(full.c_str(), "Peringatan");
+	cocos2d::CCMessageBox(msg.c_str(), "Peringatan");
 }
 
 } // namespace CrashReporter
