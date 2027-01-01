@@ -330,8 +330,8 @@ void CharacterBase::updateBlur(float dt)
 	ghost->setPosition(getPosition());
 	ghost->setScaleX(getScaleX());
 	ghost->setScaleY(getScaleY());
-	ghost->setFlippedX(isFlipX());
-	ghost->setFlippedY(isFlipY());
+	ghost->setFlipX(isFlipX());
+	ghost->setFlipY(isFlipY());
 	ghost->setOpacity(110); // ketebalan bayangan
 	ghost->runAction(Sequence::create(FadeOut::create(0.15f), CCRemoveSelf::create(), nullptr));
 	getParent()->addChild(ghost, getZOrder() - 1);
