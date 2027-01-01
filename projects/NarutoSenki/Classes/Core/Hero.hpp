@@ -313,6 +313,8 @@ public:
 			CC_SAFE_RELEASE_NULL(_altAction[i]);
 		}
 		CC_SAFE_RELEASE_NULL(_altEndAction);
+		removeAura();
+		CC_SAFE_RELEASE_NULL(_auraAction);
 		_isAltAnim = false;
 		_altArmor = false;
 		_altAtk = 0;
@@ -349,6 +351,13 @@ public:
 			// animasi alternatif untuk aBuff, ditandai <p type="alt">idle/walk/nattack</p>
 			if (!alt.empty())
 			{
+				if (alt == "aura")
+				{
+					CC_SAFE_RELEASE_NULL(_auraAction);
+					_auraAction = createAnimation((CCArray *)(action->objectAtIndex(1)), 10, true, false);
+					CC_SAFE_RETAIN(_auraAction);
+					continue;
+				}
 				if (alt == "end")
 				{
 					// animasi akhir saat aBuff habis (kembali ke wujud semula)
