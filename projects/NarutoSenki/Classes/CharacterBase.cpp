@@ -322,7 +322,7 @@ void CharacterBase::updateBlur(float dt)
 		return;
 	_blurTimer = 0.04f; // jarak antar bayangan
 
-	auto frame = Sprite::getSpriteFrame();
+	auto frame = displayFrame();
 	if (!frame)
 		return;
 	auto ghost = Sprite::createWithSpriteFrame(frame);
@@ -330,11 +330,11 @@ void CharacterBase::updateBlur(float dt)
 	ghost->setPosition(getPosition());
 	ghost->setScaleX(getScaleX());
 	ghost->setScaleY(getScaleY());
-	ghost->setFlippedX(isFlippedX());
-	ghost->setFlippedY(isFlippedY());
+	ghost->setFlippedX(isFlipX());
+	ghost->setFlippedY(isFlipY());
 	ghost->setOpacity(110); // ketebalan bayangan
-	ghost->runAction(Sequence::create(FadeOut::create(0.15f), RemoveSelf::create(), nullptr));
-	getParent()->addChild(ghost, getLocalZOrder() - 1);
+	ghost->runAction(Sequence::create(FadeOut::create(0.15f), CCRemoveSelf::create(), nullptr));
+	getParent()->addChild(ghost, getZOrder() - 1);
 }
 
 void CharacterBase::update(float dt)
@@ -370,7 +370,7 @@ void CharacterBase::update(float dt)
 	}
 	if (_auraSprite)
 	{
-		_auraSprite->setPosition(getContentSize().width / 2, getContentSize().height / 2);
+		_auraSprite->setPosition(Vec2(getContentSize().width / 2, getContentSize().height / 2));
 	}
 
 	if (_heartEffect)
@@ -2655,9 +2655,9 @@ void CharacterBase::setBuff(int buffValue)
 		{
 			removeBuffEffect("sBuff");
 			_auraSprite = Sprite::create();
-			_auraSprite->setPosition(getContentSize().width / 2, getContentSize().height / 2);
+			_auraSprite->setPosition(Vec2(getContentSize().width / 2, getContentSize().height / 2));
 			addChild(_auraSprite);
-			_auraSprite->runAction(_auraAction->clone());
+			_auraSprite->runAction(_auraAction);
 		}
 		else
 		{
