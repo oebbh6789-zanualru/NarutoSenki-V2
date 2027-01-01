@@ -40,6 +40,10 @@ public:
 	void setCharScale(const string &value);
 	void setBaseScale(const string &value);
 	float _baseScale = 1.0f;
+	void setBlur(const string &value); // motion blur dari XML
+	void updateBlur(float dt);
+	float _blurTime = 0;  // sisa durasi blur (detik)
+	float _blurTimer = 0; // jeda antar bayangan
 	bool _scaleInit = false;
     void setCamShift(const string &value);
 	void applyJoyFlip();
@@ -141,6 +145,19 @@ public:
 	bool				_isTaunt;
 	// Armor : 霸体
 	bool				_isArmored;
+	bool _hsArmor = false; // armor dari hsBuff
+	// aura dari action <p type="alt">aura</p>
+	FiniteTimeAction *_auraAction = nullptr;
+	Sprite *_auraSprite = nullptr;
+	void removeAura();
+
+	// opsi setAltBuff untuk sBuff/rsBuff/hsBuff/dcBuff
+	int _hsAtk = 0;
+	int _hsHeal = 0;
+	int _hsLock = 0;
+	void applyHsOptions();
+	void removeHsOptions();
+	void hsHealTick(float dt);
 	bool				_isSuicide;
 
 	bool				_isSticking;

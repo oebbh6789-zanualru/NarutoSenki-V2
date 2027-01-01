@@ -305,8 +305,42 @@ static float readXmlBaseScale(const string &name)
 	return result;
 }
 
+void CharacterBase::setBlur(const string &value)
+{
+	// satuan sama dengan setDelay (100 = 1 detik), 0 = matikan
+	_blurTime = atoi(value.c_str()) / 100.0f;
+	_blurTimer = 0;
+}
+
+void CharacterBase::updateBlur(float dt)
+{
+	if (_blurTime <= 0)
+		return;
+	_blurTime -= dt;
+	_blurTimer -= dt;
+	if (_blurTimer > 0 || !isVisible() || !getParent())
+		return;
+	_blurTimer = 0.04f; // jarak antar bayangan
+
+	auto frame = Sprite::getSpriteFrame();
+	if (!frame)
+		return;
+	auto ghost = Sprite::createWithSpriteFrame(frame);
+	ghost->setAnchorPoint(getAnchorPoint());
+	ghost->setPosition(getPosition());
+	ghost->setScaleX(getScaleX());
+	ghost->setScaleY(getScaleY());
+	ghost->setFlippedX(isFlippedX());
+	ghost->setFlippedY(isFlippedY());
+	ghost->setOpacity(110); // ketebalan bayangan
+	ghost->runAction(Sequence::create(FadeOut::create(0.15f), RemoveSelf::create(), nullptr));
+	getParent()->addChild(ghost, getLocalZOrder() - 1);
+}
+
 void CharacterBase::update(float dt)
 {
+	updateBlur(dt);
+
 	if (!_scaleInit && !getName().empty())
 	{
 		_scaleInit = true;
@@ -333,6 +367,10 @@ void CharacterBase::update(float dt)
 	if (_skillBuffEffect)
 	{
 		_skillBuffEffect->setPositionX(getContentSize().width / 2);
+	}
+	if (_auraSprite)
+	{
+		_auraSprite->setPosition(getContentSize().width / 2, getContentSize().height / 2);
 	}
 
 	if (_heartEffect)
@@ -1176,6 +1214,11 @@ FiniteTimeAction *CharacterBase::createAnimation(CCArray *ationArray, uint8_t fp
 				{
 					// dipasang saat XML dimuat, tidak menunggu animasi idle berjalan
 					setBaseScale(keyValue);
+				}
+				else if (key == "setBlur")
+				{
+					auto call = CallFunc::create(std::bind(&CharacterBase::setBlur, this, keyValue));
+					list.pushBack(call);
 				}
 				else if (key == "setCamera")
 				{
@@ -2600,9 +2643,26 @@ void CharacterBase::setBuff(int buffValue)
 			 _attackType == "hsBuff" ||
 			 _attackType == "dcBuff")
 	{
+		setSAttackValue1(getSAttackValue1() - _skillUPBuffValue);
+		setSAttackValue2(getSAttackValue2() - _skillUPBuffValue);
+		setSAttackValue3(getSAttackValue3() - _skillUPBuffValue);
 		_skillUPBuffValue = buffValue;
 		scheduleOnce(schedule_selector(CharacterBase::disableBuff), buffStayTime);
-		setBuffEffect(_attackType);
+		removeHsOptions();
+		applyHsOptions();
+		removeAura();
+		if (_auraAction)
+		{
+			removeBuffEffect("sBuff");
+			_auraSprite = Sprite::create();
+			_auraSprite->setPosition(getContentSize().width / 2, getContentSize().height / 2);
+			addChild(_auraSprite);
+			_auraSprite->runAction(_auraAction->clone());
+		}
+		else
+		{
+			setBuffEffect(_attackType);
+		}
 
 		setSAttackValue1(getSAttackValue1() + _skillUPBuffValue);
 		setSAttackValue2(getSAttackValue2() + _skillUPBuffValue);
@@ -2637,9 +2697,11 @@ void CharacterBase::setBuff(int buffValue)
 					}
 				}
 			}
-			if (getName() == HeroEnum::Neji)
+			if (!_isArmored)
 			{
 				_isArmored = true;
+			
+				_hsArmor = true;
 			}
 		}
 	}
@@ -2768,6 +2830,81 @@ void CharacterBase::setBuff(int buffValue)
 
 	if (isPlayer() && _attackType != "aBuff")
 		getGameLayer()->getHudLayer()->setBuffDisplay(_attackType.c_str(), buffStayTime);
+}
+
+void CharacterBase::applyHsOptions()
+{
+	if (_altArmor && !_isArmored)
+	{
+		_isArmored = true;
+		_hsArmor = true;
+	}
+	if (_altAtk)
+	{
+		_hsAtk = _altAtk;
+		setNAttackValue(getNAttackValue() + _hsAtk);
+	}
+	if (_altHeal)
+	{
+		_hsHeal = _altHeal;
+		schedule(schedule_selector(CharacterBase::hsHealTick), 1);
+	}
+	if (_altLock)
+	{
+		_hsLock = _altLock;
+		setAltLockButtons(_hsLock, true);
+	}
+
+	// opsi hanya berlaku untuk satu kali pasang
+	_altArmor = false;
+	_altAtk = 0;
+	_altHeal = 0;
+	_altLock = 0;
+}
+
+void CharacterBase::removeHsOptions()
+{
+	if (_hsArmor)
+	{
+		_isArmored = false;
+		_hsArmor = false;
+	}
+	if (_hsAtk)
+	{
+		setNAttackValue(getNAttackValue() - _hsAtk);
+		_hsAtk = 0;
+	}
+	if (_hsHeal)
+	{
+		unschedule(schedule_selector(CharacterBase::hsHealTick));
+		_hsHeal = 0;
+	}
+	if (_hsLock)
+	{
+		setAltLockButtons(_hsLock, false);
+		_hsLock = 0;
+	}
+}
+
+// heal diri sendiri dan teman setim di sekitar, jangkauan sama seperti Karin
+void CharacterBase::hsHealTick(float dt)
+{
+	if (_state == State::DEAD)
+		return;
+
+	for (auto hero : getGameLayer()->_CharacterArray)
+	{
+		if (getGroup() != hero->getGroup() || !hero->isPlayerOrCom() || hero->_state == State::DEAD)
+			continue;
+
+		if (abs(hero->getPositionX() - getPositionX()) <= 128 + getContentSize().width / 2 &&
+			abs(hero->getPositionY() - getPositionY()) <= 128)
+		{
+			hero->increaseHpAndUpdateUI(_hsHeal);
+			if (hero->isPlayer())
+				getGameLayer()->setHPLose(hero->getHpPercent());
+		}
+	}
 }
 
 void CharacterBase::setAltBuff(const string &value)
@@ -3024,6 +3161,15 @@ void CharacterBase::setBuffEffect(const string &type)
 	}
 }
 
+void CharacterBase::removeAura()
+{
+	if (_auraSprite)
+	{
+		_auraSprite->removeFromParent();
+		_auraSprite = nullptr;
+	}
+}
+
 void CharacterBase::removeBuffEffect(const string &type)
 {
 	if (type == "hBuff" && _healBuffEffect)
@@ -3044,6 +3190,7 @@ void CharacterBase::removeBuffEffect(const string &type)
 
 	else if (type == "all")
 	{
+		removeAura();
 		if (_healBuffEffect)
 		{
 			_healBuffEffect->removeFromParent();
@@ -3073,6 +3220,10 @@ void CharacterBase::removeBuffEffect(const string &type)
 
 void CharacterBase::disableBuff(float dt)
 {
+	removeAura();
+
+	removeHsOptions();
+
 	if (_skillUPBuffValue)
 	{
 		setSAttackValue1(getSAttackValue1() - _skillUPBuffValue);
@@ -3080,10 +3231,6 @@ void CharacterBase::disableBuff(float dt)
 		setSAttackValue3(getSAttackValue3() - _skillUPBuffValue);
 		_skillUPBuffValue = 0;
 
-		if (getName() == HeroEnum::Neji)
-		{
-			_isArmored = false;
-		}
 		removeBuffEffect("sBuff");
 	}
 	else if (_skillBuffEffect)
@@ -4245,7 +4392,7 @@ void CharacterBase::setTransform()
 	}
 	else
 	{
-		if (_skillUPBuffValue)
+		if (_skillUPBuffValue || _hsArmor || _auraSprite || _hsAtk || _hsHeal || _hsLock)
 		{
 			unschedule(schedule_selector(CharacterBase::disableBuff));
 			disableBuff(0.1f);
@@ -4303,10 +4450,10 @@ float CharacterBase::getHpPercent()
 void CharacterBase::attack(ABType type)
 {
 	// skill yang dikunci oleh aBuff (lock=...) tidak bisa dipakai
-	if (_altLockApplied)
+	if (_altLockApplied || _hsLock)
 	{
 		int lockBit = type == SKILL1 ? 1 : (type == SKILL2 ? 2 : (type == SKILL3 ? 4 : (type == OUGIS1 ? 8 : (type == OUGIS2 ? 16 : 0))));
-		if (_altLockApplied & lockBit)
+		if ((_altLockApplied | _hsLock) & lockBit)
 			return;
 	}
 
