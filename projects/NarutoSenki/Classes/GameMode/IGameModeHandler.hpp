@@ -262,6 +262,11 @@ protected:
 			realHeroVector.push_back(kHeroList[i]);
 		}
 
+		// musuh yang sudah dipilih tidak boleh ikut diacak
+		const auto &enemySelects = selectLayer->_enemySelects;
+		for (const auto &name : enemySelects)
+			realHeroVector.erase(std::remove(realHeroVector.begin(), realHeroVector.end(), name), realHeroVector.end());
+
 		string hero;
 		for (int i = 0; i < comCount; i++)
 		{
@@ -296,16 +301,24 @@ protected:
 			}
 			else
 			{
-				int count = realHeroVector.size();
-				setRand();
-				int index = random(count);
-				if (index == count)
-					index = realHeroVector.size() - 1;
+				size_t enemyIndex = i - comOfPlayerGroupCount;
+				if (enemyIndex < enemySelects.size())
+				{
+					hero = enemySelects[enemyIndex];
+				}
+				else
+				{
+					int count = realHeroVector.size();
+					setRand();
+					int index = random(count);
+					if (index == count)
+						index = realHeroVector.size() - 1;
 
-				hero = realHeroVector.at(index);
+					hero = realHeroVector.at(index);
+					realHeroVector.erase(std::find(realHeroVector.begin(), realHeroVector.end(), hero));
+				}
 				heroDataVector.push_back({hero, Role::Com, team > 0 ? Group::Konoha : Group::Akatsuki});
 				heroVector.push_back(hero);
-				realHeroVector.erase(std::find(realHeroVector.begin(), realHeroVector.end(), hero));
 			}
 		}
 	}
