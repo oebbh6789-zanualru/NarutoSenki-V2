@@ -398,6 +398,44 @@ inline void install()
 		sigaction(s, &sa, nullptr);
 }
 
+// Isi baris "kunci: nilai" dari laporan, "tidak ditemukan" kalau tidak ada
+inline std::string field(const std::string &text, const char *key)
+{
+	std::string k = std::string(key) + ": ";
+	size_t a = text.find(k);
+	if (a == std::string::npos)
+		return "tidak ditemukan";
+	a += k.size();
+	size_t b = text.find('\n', a);
+	std::string v = text.substr(a, b == std::string::npos ? b : b - a);
+	return v.empty() ? "tidak ditemukan" : v;
+}
+
+// Maksimal 6 baris jejak teratas milik kode game
+inline std::string gameFrames(const std::string &crash)
+{
+	std::string out;
+	int count = 0;
+	size_t pos = crash.find("Jejak fungsi:\n");
+	while (pos != std::string::npos && pos < crash.size() && count < 6)
+	{
+		size_t e = crash.find('\n', pos);
+		if (e == std::string::npos)
+			e = crash.size();
+		std::string line = crash.substr(pos, e - pos);
+		if (line.find("libcocos2dcpp.so") != std::string::npos)
+		{
+			std::string d = demangleTrace(line);
+			if (d.size() > 160)
+				d = d.substr(0, 160) + "\n";
+			out += d;
+			++count;
+		}
+		pos = e + 1;
+	}
+	return out.empty() ? "tidak ditemukan\n" : out;
+}
+
 // Tampilkan laporan sesi sebelumnya (kalau ada), lalu hapus catatannya
 inline void showPendingReport()
 {
@@ -407,16 +445,20 @@ inline void showPendingReport()
 
 	if (!crash.empty())
 	{
-		// Bagian ringkas saja (tanpa jejak fungsi dari library)
-		std::string head = crash;
-		size_t k = crash.find("Jejak fungsi:");
-		if (k != std::string::npos)
-			head = crash.substr(0, k);
+		std::string head = crash.substr(0, crash.find("Jejak fungsi:"));
 
-		msg = head;
-		std::string why = readSystemLogReason();
-		if (!why.empty())
-			msg += "Log sistem:\n" + why;
+		msg = "Jenis: " + field(head, "Jenis") + "\n";
+		if (head.find("Penyebab: ") != std::string::npos)
+			msg += "Pesan error: " + field(head, "Penyebab") + "\n";
+		msg += "Thread: " + field(head, "Thread") + "\n";
+		msg += "Terakhir: " + field(head, "Terakhir") + "\n";
+
+		// Masalah yang terdeteksi sebelum crash
+		size_t f = head.find("Ditemukan:\n");
+		size_t t = head.find("Thread: ");
+		if (f != std::string::npos && t != std::string::npos && t > f)
+			msg += head.substr(f, t - f);
+
 		// Periksa ulang plist yang sedang dimuat saat crash
 		size_t p = head.find("memuat plist ");
 		if (p != std::string::npos)
@@ -430,10 +472,15 @@ inline void showPendingReport()
 					msg += bad + "\n";
 			}
 		}
+
+		msg += "Lokasi di kode game:\n" + gameFrames(crash);
+
+		std::string why = readSystemLogReason();
+		msg += "Log sistem:\n" + (why.empty() ? std::string("tidak ditemukan\n") : why);
 	}
 	else if (!run.empty())
 	{
-		msg = "Game berhenti tanpa sinyal crash.\nTerakhir: " + run + "\n";
+		msg = "Jenis: game berhenti tanpa sinyal crash\nTerakhir: " + run + "\n";
 	}
 
 	if (g_crashPath[0])
