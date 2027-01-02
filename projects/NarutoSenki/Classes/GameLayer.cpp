@@ -189,6 +189,7 @@ void GameLayer::onEnter()
 {
 	if (_isExiting)
 	{
+		CrashReporter::note("akhir match: 3b match dibuka lagi");
 		onLeft();
 		return;
 	}

@@ -140,15 +140,12 @@ void GameOver::listResult()
 
 	uint32_t _totalSecond = getGameLayer()->_minute * 60 + getGameLayer()->_second;
 	float resultScore = 0;
-	uint32_t killDead = currPlayer->getKillNum() - currPlayer->_deadNum;
+	int killDead = (int)currPlayer->getKillNum() - (int)currPlayer->_deadNum;
 
 	// Verify that the game time is valid
 	if (_totalSecond != getGameLayer()->getTotalTime())
 	{
-		SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
-		CrashReporter::breadcrumb("akhir match: DITUTUP cek waktu tidak cocok");
-		Director::sharedDirector()->end();
-		return;
+		CrashReporter::warn("Cek waktu tidak cocok: jam " + std::to_string(_totalSecond) + " detik, total " + std::to_string(getGameLayer()->getTotalTime()) + " detik");
 	}
 
 	if (getGameLayer()->_isHardCoreGame)
@@ -284,10 +281,7 @@ void GameOver::listResult()
 		// Verify that the game total kills is valid
 		if ((akatsukiKill + konohaKill) != getGameLayer()->getTotalKills())
 		{
-			SimpleAudioEngine::sharedEngine()->stopBackgroundMusic(true);
-			CrashReporter::breadcrumb("akhir match: DITUTUP cek total kill tidak cocok");
-			Director::sharedDirector()->end();
-			return;
+			CrashReporter::warn("Cek total kill tidak cocok: tabel " + std::to_string(akatsukiKill + konohaKill) + ", game " + std::to_string(getGameLayer()->getTotalKills()));
 		}
 
 		uint32_t realKillNum = currPlayer->getKillNum();
