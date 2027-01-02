@@ -281,7 +281,18 @@ void GameOver::listResult()
 		// Verify that the game total kills is valid
 		if ((akatsukiKill + konohaKill) != getGameLayer()->getTotalKills())
 		{
-			CrashReporter::warn("Cek total kill tidak cocok: tabel " + std::to_string(akatsukiKill + konohaKill) + ", game " + std::to_string(getGameLayer()->getTotalKills()));
+			std::string rinci;
+			for (auto c : getGameLayer()->_CharacterArray)
+			{
+				if (c->getKillNum() == 0)
+					continue;
+				rinci += "\n" + std::string(c->getName().c_str()) + ": " + std::to_string(c->getKillNum());
+				if (c->isClone()) rinci += " (clone)";
+				if (c->isSummon()) rinci += " (summon)";
+				if (c->isKugutsu()) rinci += " (kugutsu)";
+				if (c->isGuardian()) rinci += " (guardian)";
+			}
+			CrashReporter::warn("Cek total kill tidak cocok: tabel " + std::to_string(akatsukiKill + konohaKill) + ", game " + std::to_string(getGameLayer()->getTotalKills()) + rinci);
 		}
 
 		uint32_t realKillNum = currPlayer->getKillNum();
